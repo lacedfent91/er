@@ -1,0 +1,202 @@
+Here’s a deep, complete list of advanced features for **Botnet Billionaire**, each with room for **100+ upgrades or variations**. This is designed to make the game feel massive, rewarding, and replayable, with stylish terminal graphics, cyberpunk music, and layered gameplay:
+
+---
+
+## 🎮 CORE GAME MECHANICS
+
+### 1. **Packet Generator (Clicker)**
+
+* Click the “HACK” button to earn Packets.
+* Upgrades (100+):
+
+  * Click power boosts.
+  * Auto-clicker levels.
+  * Chance for double/triple packets.
+  * Exploit combos (click x5 in 2s = bonus).
+  * Terminal skins that give bonus %.
+  * CPU Overclock (click cooldown reduction).
+  * Rare “critical packet” bursts.
+
+---
+
+### 2. **Botnet Nodes (Passive Income)**
+
+* Buy and upgrade automated nodes.
+* Types (each with 100+ levels):
+
+  * Home Bots (residential devices).
+  * Campus Crawlers (school routers).
+  * Warehouse Worms.
+  * Satellite Spiders.
+  * Smart Fridge Network.
+* Each tier unlocks new skins + exploit visuals.
+
+---
+
+### 3. **Botnet Expansion**
+
+* Spread the botnet across:
+
+  * Regions (LAN → ISP → Global → Interstellar).
+  * Device types (IoT, mobile, cars, satellites).
+  * Protocols (WiFi, 5G, LoRa, encrypted radio).
+* Each expansion has upgrades:
+
+  * Faster spread.
+  * Higher max devices.
+  * Bot health/duration boosts.
+  * Firewall evasion modules.
+
+---
+
+## 🧠 PRESTIGE SYSTEM
+
+### 4. **Reboot Cycle / System Format (Prestige)**
+
+* Reboot for "Exploit Points".
+* Spend on:
+
+  * Exploit Trees (talent-style).
+  * Permanent auto-click boost.
+  * Unlocking rare protocol upgrades.
+  * Unique visuals (glitch fonts, neon, firewalls).
+
+---
+
+## 💾 CYBER STORE
+
+### 5. **Store Upgrades**
+
+* 100+ upgrades per section:
+
+  * Software Exploits (click bonuses).
+  * Hardware (packet processors, SSD cache boosters).
+  * Encryption Breakers (reduces node costs).
+  * AI Agents (auto-raid other factions).
+
+---
+
+### 6. **Cosmetic Shop**
+
+* Unlock skins:
+
+  * Buttons (keyboard keys, glitchy hands).
+  * Backgrounds (code rain, terminal room, mainframe).
+  * Music themes (lo-fi synthwave, techno, vaporwave).
+  * Fonts (hacker-style terminal fonts).
+
+---
+
+## 🗺️ WORLD MAP + RAID SYSTEM
+
+### 7. **World Map Control**
+
+* View hacked territories:
+
+  * 100+ zones to conquer.
+  * Zoom from city → country → world → deep net → space.
+* Gain bonuses per region:
+
+  * City: bonus income.
+  * Country: unlock raid tech.
+  * Oceanic cables: global passive bonus.
+
+---
+
+### 8. **Cyber Raids**
+
+* Send botnet to attack AI/government/corp servers.
+* Minigames (or simulated battles):
+
+  * DDoS raid.
+  * Credential stuffing.
+  * Zero-day exploit events.
+* Rewards:
+
+  * Unique currencies.
+  * Blackmarket keys.
+  * Rare upgrades.
+
+---
+
+## 🧬 FACTIONS & HQ MODULES
+
+### 9. **Factions**
+
+* Join hacker groups (or create your own):
+
+  * ShadowCode, ByteReapers, NullSec, KERNEL31.
+* Each has:
+
+  * Passive perks.
+  * Reputation tree (missions → bonuses).
+  * Faction raids & wars.
+* Unlock faction skins, raid modes, and prestige bonuses.
+
+---
+
+### 10. **HQ Module Building**
+
+* Construct HQ rooms:
+
+  * Code Lab (boost node output).
+  * Malware Forge (boost raid power).
+  * AI Core (auto upgrades).
+  * Packet Vault (store excess income).
+  * Neural Training Zone (prestige boost).
+
+Each room upgradable 100+ times.
+
+---
+
+## 🏆 LEADERBOARDS & EVENTS
+
+### 11. **Leaderboards**
+
+* Global ranking for:
+
+  * Packets collected.
+  * Fastest prestige.
+  * Raid victories.
+  * Most devices hacked.
+* Weekly events:
+
+  * Time-limited botnet challenges.
+  * Special raid bosses.
+  * Limited-time currencies + themes.
+
+---
+
+### 12. **Achievements (Over 300+)**
+
+* Clicking achievements.
+* Botnet milestones.
+* Faction wars.
+* HQ expansion.
+* Hidden exploits.
+
+---
+
+## 🔊 AUDIO & VISUAL ASSETS
+
+* **Music**: Procedural synthwave, dark techno, or glitchy ambient.
+* **SFX**: Clicks, key taps, modem sounds, alert pings, burst hacks.
+* **UI**: CRT scanlines, matrix-like HUD, flickering text.
+* **Animations**:
+
+  * Glitch transitions.
+  * Node connection webs.
+  * Hacking terminals with pulsing code.
+
+---
+
+## 📦 ASSET PACK IDEAS (FREE/OPEN SOURCES)
+
+* Use Kenney’s sci-fi UI packs.
+* GlitchFX shaders (WebGL).
+* Lo-fi hacker audio loops (Freesound / OpenGameArt).
+* Fonts: Source Code Pro, VT323, Terminus.
+
+---
+
+Would you like this all structured into code assets + upgrade data systems next (e.g., JSON or full Phaser 3 framework)?

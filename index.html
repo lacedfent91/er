@@ -1,0 +1,3909 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Botnet Billionaire v2.1.337</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #00ff88;
+            --secondary-color: #16213e;
+            --accent-color: #ffaa00;
+            --animation-speed: 1;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e, var(--secondary-color), #0f3460);
+            color: var(--primary-color);
+            font-family: 'Courier New', monospace;
+            overflow: hidden;
+            height: 100vh;
+            user-select: none;
+        }
+
+        .desktop {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="%23ffffff" stroke-width="0.05" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+        }
+
+        .desktop-icon {
+            position: absolute;
+            width: 70px;
+            height: 80px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 8px;
+            padding: 8px;
+        }
+
+        .desktop-icon:hover {
+            background: rgba(0, 255, 136, 0.1);
+        }
+
+        .desktop-icon-image {
+            font-size: 32px;
+            margin-bottom: 5px;
+        }
+
+        .desktop-icon-label {
+            font-size: 10px;
+            color: #ffffff;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+        }
+
+        .window {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.95);
+            border: 2px solid #00ff88;
+            border-radius: 8px;
+            min-width: 300px;
+            min-height: 200px;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.3);
+            display: none;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .window.active {
+            display: block;
+        }
+
+        .window.maximized {
+            top: 0 !important;
+            left: 0 !important;
+            width: 100vw !important;
+            height: calc(100vh - 50px) !important;
+            border-radius: 0;
+        }
+
+        .window.minimized {
+            display: none;
+        }
+
+        .window-header {
+            background: linear-gradient(90deg, #00ff88, #00cc70);
+            color: #000;
+            padding: 8px 15px;
+            cursor: move;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .window-controls {
+            display: flex;
+            gap: 5px;
+        }
+
+        .window-control {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .window-control.minimize {
+            background: #ffaa00;
+        }
+
+        .window-control.maximize {
+            background: #00ff88;
+        }
+
+        .window-control.close {
+            background: #ff4444;
+        }
+
+        .window-control:hover {
+            transform: scale(1.2);
+        }
+
+        .window-content {
+            padding: 15px;
+            height: calc(100% - 40px);
+            overflow-y: auto;
+            font-size: 12px;
+        }
+
+        /* Hack Terminal */
+        .hack-terminal {
+            top: 10%;
+            left: 10%;
+            width: 600px;
+            height: 500px;
+        }
+
+        .terminal-screen {
+            background: #000;
+            color: #00ff88;
+            padding: 15px;
+            height: 100%;
+            font-family: monospace;
+            font-size: 14px;
+            overflow-y: auto;
+        }
+
+        .hack-button {
+            background: linear-gradient(45deg, #ff0040, #ff4080);
+            border: none;
+            color: white;
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 20px 0;
+            box-shadow: 0 0 20px rgba(255, 0, 64, 0.5);
+            transition: all 0.3s ease;
+            font-family: 'Courier New', monospace;
+        }
+
+        .hack-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(255, 0, 64, 0.8);
+        }
+
+        .hack-button:active {
+            transform: scale(0.95);
+        }
+
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(0, 255, 136, 0.2);
+        }
+
+        /* Profile Window */
+        .profile-window {
+            top: 15%;
+            right: 10%;
+            width: 350px;
+            height: 400px;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(45deg, #00ff88, #00cc70);
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+        }
+
+        .level-bar {
+            background: rgba(0, 255, 136, 0.2);
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .level-progress {
+            background: linear-gradient(90deg, #00ff88, #00cc70);
+            height: 100%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        /* Upgrades Window */
+        .upgrades-window {
+            top: 10%;
+            left: 25%;
+            width: 500px;
+            height: 450px;
+        }
+
+        .upgrade-tabs {
+            display: flex;
+            margin-bottom: 15px;
+            border-bottom: 1px solid rgba(0, 255, 136, 0.3);
+        }
+
+        .upgrade-tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .upgrade-tab.active {
+            border-bottom-color: #00ff88;
+            color: #00ff88;
+        }
+
+        .upgrade-list {
+            max-height: 350px;
+            overflow-y: auto;
+        }
+
+        .upgrade-item {
+            background: rgba(0, 255, 136, 0.05);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upgrade-item:hover {
+            border-color: #00ff88;
+            background: rgba(0, 255, 136, 0.1);
+        }
+
+        .upgrade-item.affordable {
+            border-color: #00ff88;
+            background: rgba(0, 255, 136, 0.1);
+        }
+
+        .upgrade-item.unaffordable {
+            border-color: #ff4444;
+            background: rgba(255, 68, 68, 0.1);
+            opacity: 0.7;
+        }
+
+        .upgrade-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .upgrade-description {
+            font-size: 11px;
+            opacity: 0.8;
+            margin-bottom: 4px;
+        }
+
+        .upgrade-cost {
+            font-size: 11px;
+            color: #ffaa00;
+        }
+
+        /* World Map Window */
+        .worldmap-window {
+            top: 15%;
+            left: 40%;
+            width: 450px;
+            height: 400px;
+        }
+
+        .world-map {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            max-height: 320px;
+            overflow-y: auto;
+        }
+
+        .country {
+            background: rgba(0, 255, 136, 0.05);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .country:hover {
+            border-color: #00ff88;
+            background: rgba(0, 255, 136, 0.1);
+        }
+
+        .country.controlled {
+            border-color: #00ff88;
+            background: rgba(0, 255, 136, 0.2);
+        }
+
+        .country.affordable {
+            border-color: #00ff88;
+            background: rgba(0, 255, 136, 0.1);
+        }
+
+        .country.unaffordable {
+            border-color: #ff4444;
+            background: rgba(255, 68, 68, 0.1);
+            opacity: 0.7;
+        }
+
+        /* Settings Window */
+        .settings-window {
+            top: 20%;
+            right: 25%;
+            width: 450px;
+            height: 600px;
+        }
+        
+        /* Color picker styles */
+        .color-picker {
+            width: 60px;
+            height: 30px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .slider {
+            width: 150px;
+            height: 5px;
+            border-radius: 5px;
+            background: rgba(0, 255, 136, 0.3);
+            outline: none;
+            cursor: pointer;
+        }
+        
+        .theme-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 10px 0;
+        }
+        
+        .theme-option {
+            padding: 10px;
+            border: 2px solid rgba(0, 255, 136, 0.3);
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            font-size: 11px;
+            transition: all 0.3s ease;
+        }
+        
+        .theme-option:hover, .theme-option.active {
+            border-color: #00ff88;
+            background: rgba(0, 255, 136, 0.1);
+        }
+        
+        /* Floating music controls */
+        .floating-controls {
+            position: fixed;
+            top: 20px;
+            right: 200px;
+            display: flex;
+            gap: 10px;
+            z-index: 9999;
+        }
+        
+        .floating-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid #00ff88;
+            background: rgba(0, 0, 0, 0.8);
+            color: #00ff88;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .floating-btn:hover {
+            background: rgba(0, 255, 136, 0.2);
+            transform: scale(1.1);
+        }
+        
+        /* Mobile optimizations */
+        @media (max-width: 768px) {
+            .window {
+                width: 95vw !important;
+                height: 85vh !important;
+                top: 5vh !important;
+                left: 2.5vw !important;
+                font-size: 16px;
+            }
+            
+            .hack-button {
+                padding: 20px 30px;
+                font-size: 20px;
+                touch-action: manipulation;
+            }
+            
+            .window-content {
+                font-size: 16px;
+            }
+            
+            .floating-controls {
+                top: 10px;
+                right: 10px;
+            }
+        }
+        
+        /* Animations */
+        @keyframes particleFloat {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-100px) scale(0.5); opacity: 0; }
+        }
+        
+        .click-particle {
+            position: absolute;
+            pointer-events: none;
+            font-weight: bold;
+            color: #00ff88;
+            animation: particleFloat 1s ease-out forwards;
+            z-index: 10000;
+        }
+        
+        @keyframes screenShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-2px); }
+            75% { transform: translateX(2px); }
+        }
+        
+        .screen-shake {
+            animation: screenShake 0.2s ease-in-out;
+        }
+
+        .settings-group {
+            margin-bottom: 20px;
+        }
+
+        .settings-group-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #00ff88;
+            border-bottom: 1px solid rgba(0, 255, 136, 0.3);
+            padding-bottom: 5px;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 5px 0;
+        }
+
+        .setting-label {
+            font-size: 12px;
+        }
+
+        input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        /* Achievements Window */
+        .achievements-window {
+            top: 10%;
+            right: 30%;
+            width: 400px;
+            height: 450px;
+        }
+
+        .achievements-list {
+            max-height: 380px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .achievement-item {
+            background: rgba(0, 255, 136, 0.05);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .achievement-item.unlocked {
+            border-color: #ffaa00;
+            background: rgba(255, 170, 0, 0.1);
+        }
+
+        .achievement-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .achievement-description {
+            font-size: 11px;
+            opacity: 0.8;
+        }
+
+        /* Terminal Log Window */
+        .terminal-log-window {
+            top: 25%;
+            right: 15%;
+            width: 450px;
+            height: 350px;
+        }
+
+        .terminal-log {
+            background: #000;
+            color: #00ff88;
+            padding: 10px;
+            font-size: 12px;
+            height: 100%;
+            overflow-y: auto;
+            font-family: monospace;
+        }
+
+        /* Prestige Shop Window */
+        .prestige-shop-window {
+            top: 20%;
+            right: 20%;
+            width: 400px;
+            height: 350px;
+        }
+
+        .prestige-shop-list {
+            max-height: 280px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .prestige-shop-item {
+            background: rgba(0, 255, 136, 0.05);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .prestige-shop-item:hover {
+            border-color: #00ff88;
+            background: rgba(0, 255, 136, 0.1);
+        }
+
+        .prestige-shop-item.affordable {
+            border-color: #00ff88;
+            background: rgba(0, 255, 136, 0.1);
+        }
+
+        .prestige-shop-item.unaffordable {
+            border-color: #ff4444;
+            background: rgba(255, 68, 68, 0.1);
+            opacity: 0.7;
+        }
+
+        .prestige-shop-item-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .prestige-shop-item-description {
+            font-size: 11px;
+            opacity: 0.8;
+            margin-bottom: 4px;
+        }
+
+        .prestige-shop-item-cost {
+            font-size: 11px;
+            color: #ffaa00;
+        }
+
+        /* Minigames Window */
+        .minigames-window {
+            top: 20%;
+            left: 15%;
+            width: 500px;
+            height: 400px;
+        }
+
+        /* Cyber Store Window */
+        .cyber-store-window {
+            top: 15%;
+            left: 35%;
+            width: 550px;
+            height: 500px;
+        }
+
+        /* World Raids Window */
+        .world-raids-window {
+            top: 10%;
+            left: 45%;
+            width: 600px;
+            height: 450px;
+        }
+
+        /* Factions Window */
+        .factions-window {
+            top: 25%;
+            left: 25%;
+            width: 500px;
+            height: 400px;
+        }
+
+        /* HQ Modules Window */
+        .hq-modules-window {
+            top: 30%;
+            left: 40%;
+            width: 450px;
+            height: 350px;
+        }
+
+        /* Leaderboard Window */
+        .leaderboard-window {
+            top: 15%;
+            left: 55%;
+            width: 400px;
+            height: 500px;
+        }
+
+        .minigame-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            max-height: 320px;
+            overflow-y: auto;
+        }
+
+        .minigame-card {
+            background: rgba(0, 255, 136, 0.05);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .minigame-card:hover {
+            border-color: #00ff88;
+            background: rgba(0, 255, 136, 0.1);
+        }
+
+        .minigame-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .minigame-description {
+            font-size: 11px;
+            opacity: 0.8;
+        }
+
+        /* Memory Game specific styles */
+        .memory-game {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .memory-card {
+            aspect-ratio: 1;
+            background: rgba(0, 255, 136, 0.1);
+            border: 2px solid rgba(0, 255, 136, 0.3);
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .memory-card:hover {
+            border-color: #00ff88;
+        }
+
+        .memory-card.flipped {
+            background: rgba(0, 255, 136, 0.2);
+            border-color: #00ff88;
+        }
+
+        .memory-card.matched {
+            background: rgba(255, 170, 0, 0.2);
+            border-color: #ffaa00;
+        }
+
+        /* Taskbar */
+        .taskbar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 50px;
+            background: rgba(0, 0, 0, 0.9);
+            border-top: 2px solid #00ff88;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 15px;
+            z-index: 1000;
+        }
+
+        .taskbar-apps {
+            display: flex;
+            gap: 10px;
+        }
+
+        .taskbar-app {
+            width: 40px;
+            height: 40px;
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 18px;
+            position: relative;
+        }
+
+        .taskbar-app:hover {
+            border-color: #00ff88;
+            background: rgba(0, 255, 136, 0.2);
+        }
+
+        .taskbar-app.active {
+            border-color: #00ff88;
+            background: rgba(0, 255, 136, 0.3);
+        }
+
+        .taskbar-app.pinned::after {
+            content: '📌';
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            font-size: 10px;
+        }
+
+        .system-info {
+            display: flex;
+            gap: 20px;
+            font-size: 12px;
+        }
+
+        .prestige-button {
+            background: linear-gradient(45deg, #ffaa00, #ff8800);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 15px 0;
+            box-shadow: 0 0 15px rgba(255, 170, 0, 0.5);
+            transition: all 0.3s ease;
+            font-family: 'Courier New', monospace;
+        }
+
+        .prestige-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(255, 170, 0, 0.8);
+        }
+
+        .prestige-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Context Menu */
+        .context-menu {
+            position: fixed;
+            background: rgba(0, 0, 0, 0.95);
+            border: 1px solid #00ff88;
+            border-radius: 4px;
+            padding: 5px 0;
+            z-index: 10000;
+            min-width: 120px;
+            display: none;
+        }
+
+        .context-menu-item {
+            padding: 8px 15px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.2s ease;
+        }
+
+        .context-menu-item:hover {
+            background: rgba(0, 255, 136, 0.1);
+        }
+
+        /* Mobile responsiveness */
+        @media (max-width: 768px) {
+            .window {
+                width: 95vw !important;
+                height: 80vh !important;
+                top: 10vh !important;
+                left: 2.5vw !important;
+            }
+
+            .desktop-icon {
+                width: 60px;
+                height: 70px;
+            }
+
+            .desktop-icon-image {
+                font-size: 24px;
+            }
+
+            .desktop-icon-label {
+                font-size: 9px;
+            }
+
+            .hack-button {
+                padding: 12px 25px;
+                font-size: 16px;
+            }
+
+            .minigame-list {
+                grid-template-columns: 1fr;
+            }
+
+            .world-map {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 255, 136, 0.9);
+            color: #000;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 12px;
+            z-index: 10000;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+    </style>
+</head>
+<body>
+    <div class="desktop">
+        <!-- Floating Music Controls -->
+        <div class="floating-controls">
+            <div class="floating-btn" onclick="toggleMusic()" title="Toggle Music" id="musicBtn">🎵</div>
+            <div class="floating-btn" onclick="toggleSoundEffects()" title="Toggle Sound" id="soundBtn">🔊</div>
+        </div>
+        <!-- Desktop Icons -->
+        <div class="desktop-icon" style="top: 20px; left: 20px;" onclick="openWindow('hack-terminal')">
+            <div class="desktop-icon-image">⚡</div>
+            <div class="desktop-icon-label">Hack Terminal</div>
+        </div>
+
+        <div class="desktop-icon" style="top: 120px; left: 20px;" onclick="openWindow('upgrades-window')">
+            <div class="desktop-icon-image">🔧</div>
+            <div class="desktop-icon-label">Upgrades</div>
+        </div>
+
+        <div class="desktop-icon" style="top: 220px; left: 20px;" onclick="openWindow('worldmap-window')">
+            <div class="desktop-icon-image">🌍</div>
+            <div class="desktop-icon-label">World Map</div>
+        </div>
+
+        <div class="desktop-icon" style="top: 320px; left: 20px;" onclick="openWindow('profile-window')">
+            <div class="desktop-icon-image">👤</div>
+            <div class="desktop-icon-label">Profile</div>
+        </div>
+
+        <div class="desktop-icon" style="top: 420px; left: 20px;" onclick="openWindow('settings-window')">
+            <div class="desktop-icon-image">⚙️</div>
+            <div class="desktop-icon-label">Settings</div>
+        </div>
+
+        <div class="desktop-icon" style="top: 20px; left: 120px;" onclick="openWindow('achievements-window')">
+            <div class="desktop-icon-image">🏆</div>
+            <div class="desktop-icon-label">Achievements</div>
+        </div>
+
+        <div class="desktop-icon" style="top: 120px; left: 120px;" onclick="openWindow('terminal-log-window')">
+            <div class="desktop-icon-image">📜</div>
+            <div class="desktop-icon-label">Terminal Log</div>
+        </div>
+
+        <div class="desktop-icon" style="top: 220px; left: 120px;" onclick="openWindow('prestige-shop-window')">
+            <div class="desktop-icon-image">✨</div>
+            <div class="desktop-icon-label">Prestige Shop</div>
+        </div>
+
+        <div class="desktop-icon" style="top: 320px; left: 120px;" onclick="openWindow('minigames-window')">
+            <div class="desktop-icon-image">🎮</div>
+            <div class="desktop-icon-label">Mini Games</div>
+        </div>
+
+        <div class="desktop-icon" style="top: 420px; left: 120px;" onclick="openWindow('cyber-store-window')">
+            <div class="desktop-icon-image">💾</div>
+            <div class="desktop-icon-label">Cyber Store</div>
+        </div>
+
+        <div class="desktop-icon" style="top: 20px; left: 220px;" onclick="openWindow('world-raids-window')">
+            <div class="desktop-icon-image">🗺️</div>
+            <div class="desktop-icon-label">World Raids</div>
+        </div>
+
+        <div class="desktop-icon" style="top: 120px; left: 220px;" onclick="openWindow('factions-window')">
+            <div class="desktop-icon-image">🧬</div>
+            <div class="desktop-icon-label">Factions</div>
+        </div>
+
+        <div class="desktop-icon" style="top: 220px; left: 220px;" onclick="openWindow('hq-modules-window')">
+            <div class="desktop-icon-image">🏢</div>
+            <div class="desktop-icon-label">HQ Modules</div>
+        </div>
+
+        <div class="desktop-icon" style="top: 320px; left: 220px;" onclick="openWindow('leaderboard-window')">
+            <div class="desktop-icon-image">🏆</div>
+            <div class="desktop-icon-label">Leaderboard</div>
+        </div>
+    </div>
+
+    <!-- Hack Terminal Window -->
+    <div class="window hack-terminal" id="hack-terminal">
+        <div class="window-header">
+            <div class="window-title">🔥 Hack Terminal v2.1.337</div>
+            <div class="window-controls">
+                <div class="window-control minimize" onclick="minimizeWindow('hack-terminal')"></div>
+                <div class="window-control maximize" onclick="maximizeWindow('hack-terminal')"></div>
+                <div class="window-control close" onclick="closeWindow('hack-terminal')"></div>
+            </div>
+        </div>
+        <div class="window-content">
+            <div class="terminal-screen">
+                <div>BOTNET BILLIONAIRE v2.1.337 - HACK TERMINAL INITIALIZED</div>
+                <div>=====================================</div>
+                <div>Status: <span style="color: #00ff88;">ONLINE</span></div>
+                <div>Security Level: <span style="color: #ff4444;">COMPROMISED</span></div>
+                <div>Target Systems: <span id="targetSystems">∞</span></div>
+                <div>=====================================</div>
+                <br>
+                
+                <button class="hack-button" onclick="hackClick()">🔥 INITIATE HACK 🔥</button>
+                
+                <div class="stats-row">
+                    <span>Packets:</span>
+                    <span id="packetsCount">0</span>
+                </div>
+                <div class="stats-row">
+                    <span>Click Power:</span>
+                    <span id="clickPower">1</span>
+                </div>
+                <div class="stats-row">
+                    <span>Packets/sec:</span>
+                    <span id="packetsPerSecond">0</span>
+                </div>
+                <div class="stats-row">
+                    <span>Total Clicks:</span>
+                    <span id="totalClicks">0</span>
+                </div>
+                
+                <button class="prestige-button" id="prestigeButton" onclick="prestige()" disabled>
+                    PRESTIGE (100,000 packets)
+                </button>
+                
+                <div style="margin-top: 20px; font-size: 11px; color: #ffaa00;">
+                    <div>💡 Tip: Buy upgrades to increase your hacking efficiency!</div>
+                    <div>💡 Control countries to unlock global bonuses!</div>
+                    <div>💡 Complete achievements for rewards!</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Window -->
+    <div class="window profile-window" id="profile-window">
+        <div class="window-header">
+            <div class="window-title">👤 Hacker Profile</div>
+            <div class="window-controls">
+                <div class="window-control minimize" onclick="minimizeWindow('profile-window')"></div>
+                <div class="window-control maximize" onclick="maximizeWindow('profile-window')"></div>
+                <div class="window-control close" onclick="closeWindow('profile-window')"></div>
+            </div>
+        </div>
+        <div class="window-content">
+            <div class="profile-avatar">🧑‍💻</div>
+            
+            <div style="text-align: center; margin-bottom: 20px;">
+                <div style="font-size: 18px; font-weight: bold;">Elite Hacker</div>
+                <div style="font-size: 12px; opacity: 0.8;">@botnet_master</div>
+            </div>
+            
+            <div class="stats-row">
+                <span>Level:</span>
+                <span id="playerLevel">1</span>
+            </div>
+            <div class="stats-row">
+                <span>XP:</span>
+                <span><span id="currentXP">0</span> / <span id="requiredXP">100</span></span>
+            </div>
+            <div class="level-bar">
+                <div class="level-progress" id="levelProgress" style="width: 0%"></div>
+            </div>
+            <div class="stats-row">
+                <span>Prestige Points:</span>
+                <span id="prestigePoints">0</span>
+            </div>
+            <div class="stats-row">
+                <span>Countries Controlled:</span>
+                <span id="countriesControlled">0</span>
+            </div>
+            <div class="stats-row">
+                <span>Achievements Unlocked:</span>
+                <span id="achievementsUnlocked">0</span>
+            </div>
+            <div class="stats-row">
+                <span>Time Played:</span>
+                <span id="timePlayed">0s</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upgrades Window -->
+    <div class="window upgrades-window" id="upgrades-window">
+        <div class="window-header">
+            <div class="window-title">🔧 Upgrades</div>
+            <div class="window-controls">
+                <div class="window-control minimize" onclick="minimizeWindow('upgrades-window')"></div>
+                <div class="window-control maximize" onclick="maximizeWindow('upgrades-window')"></div>
+                <div class="window-control close" onclick="closeWindow('upgrades-window')"></div>
+            </div>
+        </div>
+        <div class="window-content">
+            <div class="upgrade-tabs">
+                <div class="upgrade-tab active" onclick="switchUpgradeTab('basic')">Basic</div>
+                <div class="upgrade-tab" onclick="switchUpgradeTab('advanced')">Advanced</div>
+                <div class="upgrade-tab" onclick="switchUpgradeTab('elite')">Elite</div>
+            </div>
+            <div class="upgrade-list" id="upgradeList">
+                <!-- Upgrades will be dynamically added here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- World Map Window -->
+    <div class="window worldmap-window" id="worldmap-window">
+        <div class="window-header">
+            <div class="window-title">🌍 World Map</div>
+            <div class="window-controls">
+                <div class="window-control minimize" onclick="minimizeWindow('worldmap-window')"></div>
+                <div class="window-control maximize" onclick="maximizeWindow('worldmap-window')"></div>
+                <div class="window-control close" onclick="closeWindow('worldmap-window')"></div>
+            </div>
+        </div>
+        <div class="window-content">
+            <div style="margin-bottom: 15px; font-size: 12px;">
+                Select countries to control and gain bonuses!
+            </div>
+            <div class="world-map" id="worldMap">
+                <!-- Countries will be dynamically added here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Window -->
+    <div class="window settings-window" id="settings-window">
+        <div class="window-header">
+            <div class="window-title">⚙️ Settings</div>
+            <div class="window-controls">
+                <div class="window-control minimize" onclick="minimizeWindow('settings-window')"></div>
+                <div class="window-control maximize" onclick="maximizeWindow('settings-window')"></div>
+                <div class="window-control close" onclick="closeWindow('settings-window')"></div>
+            </div>
+        </div>
+        <div class="window-content">
+            <div class="settings-group">
+                <div class="settings-group-title">🎨 UI Customization</div>
+                <div class="setting-item">
+                    <label class="setting-label">Primary Color:</label>
+                    <input type="color" id="primaryColorPicker" class="color-picker" value="#00ff88" onchange="updatePrimaryColor()">
+                </div>
+                <div class="setting-item">
+                    <label class="setting-label">Secondary Color:</label>
+                    <input type="color" id="secondaryColorPicker" class="color-picker" value="#16213e" onchange="updateSecondaryColor()">
+                </div>
+                <div class="setting-item">
+                    <label class="setting-label">Accent Color:</label>
+                    <input type="color" id="accentColorPicker" class="color-picker" value="#ffaa00" onchange="updateAccentColor()">
+                </div>
+                <div class="setting-item">
+                    <label class="setting-label">Animation Speed:</label>
+                    <input type="range" id="animationSpeedSlider" class="slider" min="0.1" max="3" step="0.1" value="1" onchange="updateAnimationSpeed()">
+                    <span id="animationSpeedValue">1.0x</span>
+                </div>
+            </div>
+            
+            <div class="settings-group">
+                <div class="settings-group-title">🎭 Themes</div>
+                <div class="theme-selector">
+                    <div class="theme-option active" onclick="applyTheme('cyberpunk')">Cyberpunk</div>
+                    <div class="theme-option" onclick="applyTheme('matrix')">Matrix</div>
+                    <div class="theme-option" onclick="applyTheme('neon')">Neon</div>
+                    <div class="theme-option" onclick="applyTheme('fire')">Fire</div>
+                    <div class="theme-option" onclick="applyTheme('ice')">Ice</div>
+                    <div class="theme-option" onclick="applyTheme('gold')">Gold</div>
+                </div>
+            </div>
+            
+            <div class="settings-group">
+                <div class="settings-group-title">🔊 Audio</div>
+                <div class="setting-item">
+                    <label class="setting-label">Master Volume:</label>
+                    <input type="range" id="masterVolumeSlider" class="slider" min="0" max="1" step="0.1" value="0.7" onchange="updateMasterVolume()">
+                    <span id="masterVolumeValue">70%</span>
+                </div>
+                <div class="setting-item">
+                    <label class="setting-label">Music:</label>
+                    <input type="checkbox" id="musicToggle" onchange="toggleMusic()" checked>
+                </div>
+                <div class="setting-item">
+                    <label class="setting-label">Sound Effects:</label>
+                    <input type="checkbox" id="soundEffectsToggle" onchange="toggleSoundEffects()" checked>
+                </div>
+            </div>
+            
+            <div class="settings-group">
+                <div class="settings-group-title">🎮 Gameplay</div>
+                <div class="setting-item">
+                    <label class="setting-label">Screen Shake:</label>
+                    <input type="checkbox" id="screenShakeToggle" onchange="toggleScreenShake()" checked>
+                </div>
+                <div class="setting-item">
+                    <label class="setting-label">Particle Effects:</label>
+                    <input type="checkbox" id="particleEffectsToggle" onchange="toggleParticleEffects()" checked>
+                </div>
+                <div class="setting-item">
+                    <label class="setting-label">Auto Save:</label>
+                    <input type="checkbox" id="autoSaveToggle" checked>
+                </div>
+                <div class="setting-item">
+                    <label class="setting-label">Notifications:</label>
+                    <input type="checkbox" id="notificationsToggle" checked>
+                </div>
+            </div>
+            
+            <div class="settings-group">
+                <div class="settings-group-title">🔄 Reset Options</div>
+                <button onclick="resetSettings()" style="padding: 8px 16px; background: #ffaa00; color: black; border: none; border-radius: 4px; cursor: pointer; margin: 5px;">Reset Settings</button>
+                <button onclick="resetGame()" style="padding: 8px 16px; background: #ff4444; color: white; border: none; border-radius: 4px; cursor: pointer; margin: 5px;">Reset Game</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Achievements Window -->
+    <div class="window achievements-window" id="achievements-window">
+        <div class="window-header">
+            <div class="window-title">🏆 Achievements</div>
+            <div class="window-controls">
+                <div class="window-control minimize" onclick="minimizeWindow('achievements-window')"></div>
+                <div class="window-control maximize" onclick="maximizeWindow('achievements-window')"></div>
+                <div class="window-control close" onclick="closeWindow('achievements-window')"></div>
+            </div>
+        </div>
+        <div class="window-content">
+            <div style="margin-bottom: 10px; font-size: 12px;">
+                Unlocked: <span id="achievementCount">0</span> / <span id="totalAchievements">0</span>
+            </div>
+            <div class="achievements-list" id="achievementsList">
+                <!-- Achievements will be dynamically added here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Terminal Log Window -->
+    <div class="window terminal-log-window" id="terminal-log-window">
+        <div class="window-header">
+            <div class="window-title">📜 Terminal Log</div>
+            <div class="window-controls">
+                <div class="window-control minimize" onclick="minimizeWindow('terminal-log-window')"></div>
+                <div class="window-control maximize" onclick="maximizeWindow('terminal-log-window')"></div>
+                <div class="window-control close" onclick="closeWindow('terminal-log-window')"></div>
+            </div>
+        </div>
+        <div class="window-content">
+            <div class="terminal-log" id="terminalLog">
+                <div>BOTNET BILLIONAIRE v2.1.337 - TERMINAL LOG INITIALIZED</div>
+                <div>=====================================</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Prestige Shop Window -->
+    <div class="window prestige-shop-window" id="prestige-shop-window">
+        <div class="window-header">
+            <div class="window-title">✨ Prestige Shop</div>
+            <div class="window-controls">
+                <div class="window-control minimize" onclick="minimizeWindow('prestige-shop-window')"></div>
+                <div class="window-control maximize" onclick="maximizeWindow('prestige-shop-window')"></div>
+                <div class="window-control close" onclick="closeWindow('prestige-shop-window')"></div>
+            </div>
+        </div>
+        <div class="window-content">
+            <div style="margin-bottom: 10px; font-size: 12px;">
+                Prestige Points: <span id="prestigePointsShop">0</span>
+            </div>
+            <div class="prestige-shop-list" id="prestigeShopList">
+                <!-- Prestige shop items will be dynamically added here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Minigames Window -->
+    <div class="window minigames-window" id="minigames-window">
+        <div class="window-header">
+            <div class="window-title">🎮 Mini Games</div>
+            <div class="window-controls">
+                <div class="window-control minimize" onclick="minimizeWindow('minigames-window')"></div>
+                <div class="window-control maximize" onclick="maximizeWindow('minigames-window')"></div>
+                <div class="window-control close" onclick="closeWindow('minigames-window')"></div>
+            </div>
+        </div>
+        <div class="window-content" id="minigamesContent">
+            <div class="minigame-list">
+                <div class="minigame-card" onclick="startMemoryGame()">
+                    <div class="minigame-title">Memory Hack</div>
+                    <div class="minigame-description">Match pairs to earn packets</div>
+                </div>
+                <div class="minigame-card" onclick="startHackingGame()">
+                    <div class="minigame-title">Code Breaker</div>
+                    <div class="minigame-description">Crack the security code</div>
+                </div>
+                <div class="minigame-card" onclick="startReactionGame()">
+                    <div class="minigame-title">Reaction Test</div>
+                    <div class="minigame-description">Test your hacker reflexes</div>
+                </div>
+                <div class="minigame-card" onclick="startClickerGame()">
+                    <div class="minigame-title">Speed Hacker</div>
+                    <div class="minigame-description">Click as fast as you can</div>
+                </div>
+                <div class="minigame-card" onclick="startPasswordGame()">
+                    <div class="minigame-title">Password Cracker</div>
+                    <div class="minigame-description">Guess the password</div>
+                </div>
+                <div class="minigame-card" onclick="startSequenceGame()">
+                    <div class="minigame-title">Sequence Hack</div>
+                    <div class="minigame-description">Remember the sequence</div>
+                </div>
+                <div class="minigame-card" onclick="startMathGame()">
+                    <div class="minigame-title">Binary Calculator</div>
+                    <div class="minigame-description">Solve binary math</div>
+                </div>
+                <div class="minigame-card" onclick="startTimingGame()">
+                    <div class="minigame-title">Perfect Timing</div>
+                    <div class="minigame-description">Hit the perfect moment</div>
+                </div>
+                <div class="minigame-card" onclick="startPatternGame()">
+                    <div class="minigame-title">Pattern Matcher</div>
+                    <div class="minigame-description">Find the pattern</div>
+                </div>
+                <div class="minigame-card" onclick="startWordGame()">
+                    <div class="minigame-title">Word Decoder</div>
+                    <div class="minigame-description">Decode the message</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cyber Store Window -->
+    <div class="window cyber-store-window" id="cyber-store-window">
+        <div class="window-header">
+            <div class="window-title">💾 Cyber Store</div>
+            <div class="window-controls">
+                <div class="window-control minimize" onclick="minimizeWindow('cyber-store-window')"></div>
+                <div class="window-control maximize" onclick="maximizeWindow('cyber-store-window')"></div>
+                <div class="window-control close" onclick="closeWindow('cyber-store-window')"></div>
+            </div>
+        </div>
+        <div class="window-content">
+            <div class="upgrade-tabs">
+                <div class="upgrade-tab active" onclick="switchStoreTab('exploits')">Software Exploits</div>
+                <div class="upgrade-tab" onclick="switchStoreTab('hardware')">Hardware</div>
+                <div class="upgrade-tab" onclick="switchStoreTab('encryption')">Encryption</div>
+                <div class="upgrade-tab" onclick="switchStoreTab('ai')">AI Agents</div>
+                <div class="upgrade-tab" onclick="switchStoreTab('cosmetics')">Cosmetics</div>
+            </div>
+            <div class="upgrade-list" id="cyberStoreList">
+                <!-- Store items will be dynamically added here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- World Raids Window -->
+    <div class="window world-raids-window" id="world-raids-window">
+        <div class="window-header">
+            <div class="window-title">🗺️ World Raids</div>
+            <div class="window-controls">
+                <div class="window-control minimize" onclick="minimizeWindow('world-raids-window')"></div>
+                <div class="window-control maximize" onclick="maximizeWindow('world-raids-window')"></div>
+                <div class="window-control close" onclick="closeWindow('world-raids-window')"></div>
+            </div>
+        </div>
+        <div class="window-content">
+            <div style="margin-bottom: 15px;">
+                <div>Raid Power: <span id="raidPower">1</span> | Blackmarket Keys: <span id="blackmarketKeys">0</span></div>
+            </div>
+            <div class="world-map" id="raidMap">
+                <!-- Raid zones will be dynamically added here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Factions Window -->
+    <div class="window factions-window" id="factions-window">
+        <div class="window-header">
+            <div class="window-title">🧬 Factions</div>
+            <div class="window-controls">
+                <div class="window-control minimize" onclick="minimizeWindow('factions-window')"></div>
+                <div class="window-control maximize" onclick="maximizeWindow('factions-window')"></div>
+                <div class="window-control close" onclick="closeWindow('factions-window')"></div>
+            </div>
+        </div>
+        <div class="window-content">
+            <div style="margin-bottom: 15px;">
+                <div>Current Faction: <span id="currentFaction">None</span></div>
+                <div>Reputation: <span id="reputation">0</span></div>
+            </div>
+            <div class="world-map" id="factionsList">
+                <!-- Factions will be dynamically added here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- HQ Modules Window -->
+    <div class="window hq-modules-window" id="hq-modules-window">
+        <div class="window-header">
+            <div class="window-title">🏢 HQ Modules</div>
+            <div class="window-controls">
+                <div class="window-control minimize" onclick="minimizeWindow('hq-modules-window')"></div>
+                <div class="window-control maximize" onclick="maximizeWindow('hq-modules-window')"></div>
+                <div class="window-control close" onclick="closeWindow('hq-modules-window')"></div>
+            </div>
+        </div>
+        <div class="window-content">
+            <div class="world-map" id="hqModulesList">
+                <!-- HQ modules will be dynamically added here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaderboard Window -->
+    <div class="window leaderboard-window" id="leaderboard-window">
+        <div class="window-header">
+            <div class="window-title">🏆 Global Leaderboard</div>
+            <div class="window-controls">
+                <div class="window-control minimize" onclick="minimizeWindow('leaderboard-window')"></div>
+                <div class="window-control maximize" onclick="maximizeWindow('leaderboard-window')"></div>
+                <div class="window-control close" onclick="closeWindow('leaderboard-window')"></div>
+            </div>
+        </div>
+        <div class="window-content">
+            <div style="margin-bottom: 15px; text-align: center;">
+                <div>Your Rank: <span id="playerRank" style="color: #ffaa00;">#1000</span></div>
+                <div style="font-size: 12px; opacity: 0.8;">Player: <span id="playerNameDisplay">Anonymous_Hacker</span></div>
+            </div>
+            <div class="achievements-list" id="leaderboardList">
+                <!-- Leaderboard entries will be dynamically added here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Taskbar -->
+    <div class="taskbar">
+        <div class="taskbar-apps">
+            <div class="taskbar-app" onclick="openWindow('hack-terminal')" title="Hack Terminal" oncontextmenu="showContextMenu(event, 'hack-terminal')">⚡</div>
+            <div class="taskbar-app" onclick="openWindow('upgrades-window')" title="Upgrades" oncontextmenu="showContextMenu(event, 'upgrades-window')">🔧</div>
+            <div class="taskbar-app" onclick="openWindow('worldmap-window')" title="World Map" oncontextmenu="showContextMenu(event, 'worldmap-window')">🌍</div>
+            <div class="taskbar-app" onclick="openWindow('profile-window')" title="Profile" oncontextmenu="showContextMenu(event, 'profile-window')">👤</div>
+            <div class="taskbar-app" onclick="openWindow('settings-window')" title="Settings" oncontextmenu="showContextMenu(event, 'settings-window')">⚙️</div>
+            <div class="taskbar-app" onclick="openWindow('achievements-window')" title="Achievements" oncontextmenu="showContextMenu(event, 'achievements-window')">🏆</div>
+            <div class="taskbar-app" onclick="openWindow('terminal-log-window')" title="Terminal Log" oncontextmenu="showContextMenu(event, 'terminal-log-window')">📜</div>
+            <div class="taskbar-app" onclick="openWindow('prestige-shop-window')" title="Prestige Shop" oncontextmenu="showContextMenu(event, 'prestige-shop-window')">✨</div>
+            <div class="taskbar-app" onclick="openWindow('minigames-window')" title="Mini Games" oncontextmenu="showContextMenu(event, 'minigames-window')">🎮</div>
+            <div class="taskbar-app" onclick="openWindow('cyber-store-window')" title="Cyber Store" oncontextmenu="showContextMenu(event, 'cyber-store-window')">💾</div>
+            <div class="taskbar-app" onclick="openWindow('world-raids-window')" title="World Raids" oncontextmenu="showContextMenu(event, 'world-raids-window')">🗺️</div>
+            <div class="taskbar-app" onclick="openWindow('factions-window')" title="Factions" oncontextmenu="showContextMenu(event, 'factions-window')">🧬</div>
+            <div class="taskbar-app" onclick="openWindow('hq-modules-window')" title="HQ Modules" oncontextmenu="showContextMenu(event, 'hq-modules-window')">🏢</div>
+            <div class="taskbar-app" onclick="openWindow('leaderboard-window')" title="Leaderboard" oncontextmenu="showContextMenu(event, 'leaderboard-window')">🏆</div>
+        </div>
+
+        <div class="system-info">
+            <div>BOTNET: <span id="botnetSize">0</span></div>
+            <div>LEVEL: <span id="levelDisplay">1</span></div>
+            <div>STATUS: <span style="color: #00ff88;">ACTIVE</span></div>
+        </div>
+    </div>
+
+    <!-- Context Menu -->
+    <div class="context-menu" id="contextMenu">
+        <div class="context-menu-item" onclick="togglePin()">Pin/Unpin</div>
+        <div class="context-menu-item" onclick="closeContextWindow()">Close</div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification"></div>
+
+    <!-- Audio Elements -->
+    <audio id="backgroundMusic" loop>
+        <source src="client/public/sounds/background.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="hitSound">
+        <source src="client/public/sounds/hit.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="successSound">
+        <source src="client/public/sounds/success.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        console.log("Botnet Billionaire: Starting initialization...");
+
+        // Game State
+        let gameState = {
+            packets: 0,
+            totalClicks: 0,
+            clickPower: 1,
+            packetsPerSecond: 0,
+            level: 1,
+            xp: 0,
+            requiredXP: 100,
+            prestigePoints: 0,
+            prestigeLevel: 0,
+            activeWindows: new Set(),
+            pinnedApps: new Set(),
+            minimizedWindows: new Set(),
+            windowStates: new Map(),
+            startTime: Date.now(),
+            ownedUpgrades: new Set(),
+            ownedPrestigeUpgrades: new Set(),
+            prestigeCost: 100000,
+            currentUITheme: 'cyberpunk',
+            currentPrimaryColor: '#00ff88',
+            currentSecondaryColor: '#16213e',
+            currentAccentColor: '#ffaa00',
+            animationSpeed: 1.0,
+            masterVolume: 0.7,
+            screenShakeEnabled: true,
+            particleEffectsEnabled: true,
+            // New game state additions
+            reputation: 0,
+            faction: null,
+            hqModules: new Map(),
+            controlledZones: new Set(),
+            raidPower: 1,
+            blackmarketKeys: 0,
+            leaderboardRank: Math.floor(Math.random() * 1000) + 1,
+            playerName: 'Anonymous_Hacker',
+            cosmetics: {
+                buttonSkin: 'default',
+                background: 'default',
+                musicTheme: 'synthwave',
+                font: 'courier'
+            }
+        };
+
+        // Audio settings and elements
+        let audioSettings = {
+            musicEnabled: true,
+            soundEnabled: true
+        };
+
+        // Audio elements initialization
+        let audioElements = {
+            backgroundMusic: null,
+            hitSound: null,
+            successSound: null,
+            raidSound: null,
+            levelUpSound: null,
+            upgradeSound: null
+        };
+
+        // Initialize audio elements
+        function initializeAudio() {
+            // Create background music with synthetic audio
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            
+            // Synthwave background music
+            function createSynthwaveMusic() {
+                const oscillator1 = audioContext.createOscillator();
+                const oscillator2 = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                const filterNode = audioContext.createBiquadFilter();
+                
+                oscillator1.type = 'sawtooth';
+                oscillator2.type = 'square';
+                oscillator1.frequency.setValueAtTime(200, audioContext.currentTime);
+                oscillator2.frequency.setValueAtTime(150, audioContext.currentTime);
+                
+                filterNode.type = 'lowpass';
+                filterNode.frequency.setValueAtTime(800, audioContext.currentTime);
+                
+                gainNode.gain.setValueAtTime(0.05, audioContext.currentTime);
+                
+                oscillator1.connect(filterNode);
+                oscillator2.connect(filterNode);
+                filterNode.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                // Add some variation
+                setInterval(() => {
+                    if (audioSettings.musicEnabled) {
+                        const freq1 = 200 + Math.sin(Date.now() / 1000) * 50;
+                        const freq2 = 150 + Math.cos(Date.now() / 1500) * 30;
+                        oscillator1.frequency.setValueAtTime(freq1, audioContext.currentTime);
+                        oscillator2.frequency.setValueAtTime(freq2, audioContext.currentTime);
+                    }
+                }, 100);
+                
+                oscillator1.start();
+                oscillator2.start();
+                
+                return { oscillator1, oscillator2, gainNode };
+            }
+            
+            // Create sound effects
+            function createHitSound() {
+                return function() {
+                    if (!audioSettings.soundEnabled) return;
+                    const osc = audioContext.createOscillator();
+                    const gain = audioContext.createGain();
+                    
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(800, audioContext.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(400, audioContext.currentTime + 0.1);
+                    
+                    gain.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+                    
+                    osc.connect(gain);
+                    gain.connect(audioContext.destination);
+                    
+                    osc.start();
+                    osc.stop(audioContext.currentTime + 0.1);
+                };
+            }
+            
+            function createSuccessSound() {
+                return function() {
+                    if (!audioSettings.soundEnabled) return;
+                    const osc = audioContext.createOscillator();
+                    const gain = audioContext.createGain();
+                    
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523, audioContext.currentTime);
+                    osc.frequency.setValueAtTime(659, audioContext.currentTime + 0.1);
+                    osc.frequency.setValueAtTime(784, audioContext.currentTime + 0.2);
+                    
+                    gain.gain.setValueAtTime(0.2, audioContext.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                    
+                    osc.connect(gain);
+                    gain.connect(audioContext.destination);
+                    
+                    osc.start();
+                    osc.stop(audioContext.currentTime + 0.3);
+                };
+            }
+            
+            function createRaidSound() {
+                return function() {
+                    if (!audioSettings.soundEnabled) return;
+                    const osc = audioContext.createOscillator();
+                    const gain = audioContext.createGain();
+                    const filter = audioContext.createBiquadFilter();
+                    
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(100, audioContext.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(50, audioContext.currentTime + 0.5);
+                    
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(1000, audioContext.currentTime);
+                    filter.frequency.exponentialRampToValueAtTime(200, audioContext.currentTime + 0.5);
+                    
+                    gain.gain.setValueAtTime(0.4, audioContext.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                    
+                    osc.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(audioContext.destination);
+                    
+                    osc.start();
+                    osc.stop(audioContext.currentTime + 0.5);
+                };
+            }
+            
+            // Initialize audio elements
+            audioElements.backgroundMusic = createSynthwaveMusic();
+            audioElements.hitSound = createHitSound();
+            audioElements.successSound = createSuccessSound();
+            audioElements.raidSound = createRaidSound();
+            audioElements.levelUpSound = createSuccessSound(); // Reuse for now
+            audioElements.upgradeSound = createSuccessSound(); // Reuse for now
+        }
+
+        // Generate 1000+ upgrades dynamically
+        function generateUpgrades() {
+            const upgradeTypes = ['basic', 'advanced', 'elite', 'legendary', 'mythic', 'cosmic', 'quantum', 'dimensional', 'infinite', 'transcendent'];
+            const upgradeCategories = [
+                'Click Power', 'Auto Clicker', 'Botnet', 'Virus', 'Trojan', 'Malware', 'Rootkit', 'Keylogger', 
+                'DDoS', 'Phishing', 'Ransomware', 'Spyware', 'Worm', 'Backdoor', 'Zero-Day', 'Exploit',
+                'Buffer Overflow', 'SQL Injection', 'XSS', 'CSRF', 'Network Scanner', 'Port Scanner',
+                'Packet Sniffer', 'Hash Cracker', 'Dictionary Attack', 'Brute Force', 'Social Engineering',
+                'Honeypot', 'Firewall Bypass', 'Encryption Breaker', 'Steganography', 'VPN Tunneler'
+            ];
+            
+            const upgrades = { basic: [], advanced: [], elite: [], legendary: [], mythic: [], cosmic: [], quantum: [], dimensional: [], infinite: [], transcendent: [] };
+            
+            upgradeTypes.forEach((type, typeIndex) => {
+                const baseMultiplier = Math.pow(10, typeIndex);
+                const upgradesPerType = type === 'basic' ? 150 : type === 'advanced' ? 120 : type === 'elite' ? 100 : 80;
+                
+                for (let i = 0; i < upgradesPerType; i++) {
+                    const category = upgradeCategories[i % upgradeCategories.length];
+                    const tier = Math.floor(i / 10) + 1;
+                    const baseCost = (50 + i * 25) * baseMultiplier;
+                    const cost = Math.floor(baseCost * Math.pow(1.15, i));
+                    
+                    const clickPowerBonus = Math.floor((1 + i * 0.5) * baseMultiplier);
+                    const packetsPerSecBonus = Math.floor((1 + i * 2) * baseMultiplier);
+                    
+                    const upgrade = {
+                        id: `${type}_${category.toLowerCase().replace(/\s+/g, '_')}_${tier}_${i}`,
+                        title: `${category} T${tier}.${(i % 10) + 1}`,
+                        description: `${type.charAt(0).toUpperCase() + type.slice(1)} ${category} enhancement (+${Math.random() > 0.5 ? clickPowerBonus + ' click power' : packetsPerSecBonus + ' packets/sec'})`,
+                        cost: cost,
+                        effect: Math.random() > 0.5 ? {clickPower: clickPowerBonus} : {packetsPerSecond: packetsPerSecBonus}
+                    };
+                    
+                    upgrades[type].push(upgrade);
+                }
+            });
+            
+            return upgrades;
+        }
+        
+        const upgrades = generateUpgrades();
+
+        // Countries Data
+        const countries = [
+            {name: 'USA', cost: 1000, bonus: '+10% click power', controlled: false},
+            {name: 'China', cost: 1500, bonus: '+15% packets/sec', controlled: false},
+            {name: 'Russia', cost: 2000, bonus: '+20% level XP', controlled: false},
+            {name: 'Germany', cost: 2500, bonus: '+25% upgrade discount', controlled: false},
+            {name: 'Japan', cost: 3000, bonus: '+30% minigame rewards', controlled: false},
+            {name: 'UK', cost: 3500, bonus: '+35% achievement rewards', controlled: false},
+            {name: 'France', cost: 4000, bonus: '+40% prestige gain', controlled: false},
+            {name: 'Canada', cost: 4500, bonus: '+45% auto clicker speed', controlled: false},
+            {name: 'Australia', cost: 5000, bonus: '+50% all bonuses', controlled: false}
+        ];
+
+        // Achievements Data
+        const achievementsData = [
+            {id: 'firstClick', title: 'First Click', description: 'Make your first click.', reward: 10, type: 'packets', unlocked: false},
+            {id: 'reachLevel5', title: 'Level 5', description: 'Reach level 5.', reward: 100, type: 'packets', unlocked: false},
+            {id: 'reachLevel10', title: 'Level 10', description: 'Reach level 10.', reward: 5, type: 'prestige', unlocked: false},
+            {id: 'reachLevel20', title: 'Level 20', description: 'Reach level 20.', reward: 10, type: 'prestige', unlocked: false},
+            {id: 'reachLevel50', title: 'Level 50', description: 'Reach level 50.', reward: 25, type: 'prestige', unlocked: false},
+            {id: 'reachLevel100', title: 'Level 100', description: 'Reach level 100.', reward: 100, type: 'prestige', unlocked: false},
+            {id: '100Clicks', title: '100 Clicks', description: 'Make 100 clicks.', reward: 50, type: 'packets', unlocked: false},
+            {id: '1000Clicks', title: '1,000 Clicks', description: 'Make 1,000 clicks.', reward: 500, type: 'packets', unlocked: false},
+            {id: '10000Clicks', title: '10,000 Clicks', description: 'Make 10,000 clicks.', reward: 10, type: 'prestige', unlocked: false},
+            {id: '100000Clicks', title: '100,000 Clicks', description: 'Make 100,000 clicks.', reward: 50, type: 'prestige', unlocked: false},
+            {id: '10000Packets', title: '10,000 Packets', description: 'Collect 10,000 packets.', reward: 1000, type: 'packets', unlocked: false},
+            {id: '1000000Packets', title: '1,000,000 Packets', description: 'Collect 1,000,000 packets', reward: 15, type: 'prestige', unlocked: false},
+            {id: '100000000Packets', title: '100,000,000 Packets', description: 'Collect 100,000,000 packets', reward: 100, type: 'prestige', unlocked: false},
+            {id: 'controlUSA', title: 'Control USA', description: 'Control the USA.', reward: 2000, type: 'packets', unlocked: false},
+            {id: 'controlAllCountries', title: 'World Domination', description: 'Control all countries.', reward: 200, type: 'prestige', unlocked: false},
+            {id: 'firstUpgrade', title: 'First Upgrade', description: 'Buy your first upgrade.', reward: 100, type: 'packets', unlocked: false},
+            {id: 'firstPrestige', title: 'First Prestige', description: 'Prestige for the first time.', reward: 10, type: 'prestige', unlocked: false},
+            {id: 'minigameWinner', title: 'Minigame Winner', description: 'Win any minigame.', reward: 500, type: 'packets', unlocked: false}
+        ];
+
+        // Generate 50+ prestige shop items
+        function generatePrestigeShop() {
+            const prestigeItems = [];
+            const categories = [
+                'Click Power', 'Auto Generation', 'XP Boost', 'Cost Reduction', 'Offline Bonus', 'Achievement Multiplier',
+                'Speed Boost', 'Efficiency', 'Multiplier', 'Generator', 'Enhancer', 'Optimizer', 'Amplifier', 'Accelerator'
+            ];
+            
+            for (let i = 0; i < 55; i++) {
+                const category = categories[i % categories.length];
+                const tier = Math.floor(i / 14) + 1;
+                const baseCost = 10 + i * 15;
+                
+                const item = {
+                    id: `prestige_${category.toLowerCase().replace(/\s+/g, '_')}_${tier}_${i}`,
+                    title: `${category} Enhancement T${tier}`,
+                    description: `Permanently enhances ${category.toLowerCase()} by ${10 + i * 5}%`,
+                    cost: baseCost,
+                    owned: false
+                };
+                
+                prestigeItems.push(item);
+            }
+            
+            return prestigeItems;
+        }
+        
+        const prestigeShopData = generatePrestigeShop();
+
+        let currentUpgradeTab = 'basic';
+        let contextMenuTarget = null;
+
+        // Initialize audio
+        const backgroundMusic = document.getElementById('backgroundMusic');
+        const hitSound = document.getElementById('hitSound');
+        const successSound = document.getElementById('successSound');
+
+        console.log("Botnet Billionaire: Initializing...");
+
+        // Window Management
+        function openWindow(windowId) {
+            const window = document.getElementById(windowId);
+            if (window) {
+                window.classList.remove('minimized');
+                window.classList.add('active');
+                gameState.activeWindows.add(windowId);
+                gameState.minimizedWindows.delete(windowId);
+                bringToFront(window);
+                updateTaskbar();
+            }
+        }
+
+        function closeWindow(windowId) {
+            const window = document.getElementById(windowId);
+            if (window) {
+                window.classList.remove('active');
+                gameState.activeWindows.delete(windowId);
+                gameState.minimizedWindows.delete(windowId);
+                updateTaskbar();
+            }
+        }
+
+        function minimizeWindow(windowId) {
+            const window = document.getElementById(windowId);
+            if (window) {
+                window.classList.add('minimized');
+                gameState.minimizedWindows.add(windowId);
+                updateTaskbar();
+            }
+        }
+
+        function maximizeWindow(windowId) {
+            const window = document.getElementById(windowId);
+            if (window) {
+                window.classList.toggle('maximized');
+            }
+        }
+
+        function bringToFront(window) {
+            const windows = document.querySelectorAll('.window');
+            let maxZ = 100;
+            windows.forEach(w => {
+                const z = parseInt(getComputedStyle(w).zIndex) || 100;
+                if (z > maxZ) maxZ = z;
+            });
+            window.style.zIndex = maxZ + 1;
+        }
+
+        function updateTaskbar() {
+            document.querySelectorAll('.taskbar-app').forEach((app, index) => {
+                const windowIds = ['hack-terminal', 'upgrades-window', 'worldmap-window', 'profile-window', 'settings-window', 'achievements-window', 'terminal-log-window', 'prestige-shop-window', 'minigames-window', 'cyber-store-window', 'world-raids-window', 'factions-window', 'hq-modules-window', 'leaderboard-window'];
+                const windowId = windowIds[index];
+                
+                if (gameState.activeWindows.has(windowId) && !gameState.minimizedWindows.has(windowId)) {
+                    app.classList.add('active');
+                } else {
+                    app.classList.remove('active');
+                }
+
+                if (gameState.pinnedApps.has(windowId)) {
+                    app.classList.add('pinned');
+                } else {
+                    app.classList.remove('pinned');
+                }
+            });
+        }
+
+        // Cyber Store Functions
+        let currentStoreTab = 'exploits';
+
+        function switchStoreTab(tab) {
+            currentStoreTab = tab;
+            document.querySelectorAll('.upgrade-tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            renderCyberStore();
+        }
+
+        function buyCyberStoreItem(itemId) {
+            const allItems = [...cyberStoreData.exploits, ...cyberStoreData.hardware, ...cyberStoreData.encryption, ...cyberStoreData.ai, ...cyberStoreData.cosmetics];
+            const item = allItems.find(i => i.id === itemId);
+            if (!item || item.owned) return;
+            
+            const cost = Math.floor(item.cost * (gameState.ownedPrestigeUpgrades.has('storeDiscount') ? 0.8 : 1));
+            
+            if (gameState.packets >= cost) {
+                gameState.packets -= cost;
+                item.owned = true;
+                
+                // Apply item effects
+                if (item.effect.clickPower) gameState.clickPower += item.effect.clickPower;
+                if (item.effect.packetsPerSecond) gameState.packetsPerSecond += item.effect.packetsPerSecond;
+                if (item.effect.raidPower) gameState.raidPower += item.effect.raidPower;
+                if (item.type) {
+                    gameState.cosmetics[item.type] = item.id;
+                    applyCosmeticEffect(item);
+                }
+                
+                showNotification(`💾 Purchased: ${item.name}!`);
+                logTerminal(`Cyber Store purchase: ${item.name}`);
+                updateDisplay();
+                renderCyberStore();
+                
+                if (audioElements.upgradeSound) {
+                    audioElements.upgradeSound();
+                }
+            }
+        }
+
+        function applyCosmeticEffect(item) {
+            switch(item.type) {
+                case 'background':
+                    // Apply background effect
+                    document.body.style.background = getBackgroundStyle(item.id);
+                    break;
+                case 'font':
+                    // Apply font effect
+                    document.body.style.fontFamily = getFontStyle(item.id);
+                    break;
+                case 'musicTheme':
+                    // Switch music theme
+                    switchMusicTheme(item.id);
+                    break;
+            }
+        }
+
+        function getBackgroundStyle(id) {
+            switch(id) {
+                case 'cosmetic_background_code_rain':
+                    return 'linear-gradient(135deg, #0a0a0a, #1a2e1a), url("data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'><text y=\'20\' fill=\'%2300ff4488\'>01001010</text></svg>")';
+                case 'cosmetic_background_terminal_room':
+                    return 'linear-gradient(135deg, #0f0f23, #1a1a2e)';
+                case 'cosmetic_background_mainframe':
+                    return 'linear-gradient(135deg, #001122, #003344)';
+                default:
+                    return 'linear-gradient(135deg, #1a1a2e, #16213e, #0f3460)';
+            }
+        }
+
+        function getFontStyle(id) {
+            switch(id) {
+                case 'cosmetic_font_pixel_terminal':
+                    return '"Courier New", "Lucida Console", monospace';
+                case 'cosmetic_font_cyber_glow':
+                    return '"Arial Black", sans-serif';
+                case 'cosmetic_font_matrix_script':
+                    return '"Times New Roman", serif';
+                default:
+                    return '"Courier New", monospace';
+            }
+        }
+
+        function switchMusicTheme(id) {
+            // Music theme switching logic would go here
+            logTerminal(`Music theme switched to: ${id}`);
+        }
+
+        function renderCyberStore() {
+            const container = document.getElementById('cyberStoreList');
+            if (!container) return;
+            
+            container.innerHTML = '';
+            const items = cyberStoreData[currentStoreTab] || [];
+            
+            items.forEach(item => {
+                const cost = Math.floor(item.cost * (gameState.ownedPrestigeUpgrades.has('storeDiscount') ? 0.8 : 1));
+                const affordable = gameState.packets >= cost && !item.owned;
+                
+                const div = document.createElement('div');
+                div.className = `upgrade-item ${item.owned ? 'owned' : affordable ? 'affordable' : 'unaffordable'}`;
+                div.onclick = () => buyCyberStoreItem(item.id);
+                div.innerHTML = `
+                    <div class="upgrade-title">${item.name} ${item.owned ? '✅' : ''}</div>
+                    <div class="upgrade-description">${item.description}</div>
+                    <div class="upgrade-cost">Cost: ${formatNumber(cost)} packets</div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Raid Functions
+        function startRaid(zoneId) {
+            const zone = raidZones.find(z => z.id === zoneId);
+            if (!zone || zone.controlled) return;
+            
+            const successChance = Math.min(0.95, gameState.raidPower / zone.difficulty);
+            const isSuccess = Math.random() < successChance;
+            
+            if (isSuccess) {
+                gameState.packets += zone.reward;
+                zone.controlled = true;
+                gameState.controlledZones.add(zoneId);
+                
+                // Chance for blackmarket key
+                if (Math.random() < zone.blackmarketChance) {
+                    gameState.blackmarketKeys++;
+                    showNotification(`🗝️ Blackmarket Key found in ${zone.name}!`);
+                }
+                
+                showNotification(`🗺️ Raid Success! +${formatNumber(zone.reward)} packets from ${zone.name}!`);
+                logTerminal(`Successful raid on ${zone.name}`);
+                
+                if (audioElements.successSound) {
+                    audioElements.successSound();
+                }
+            } else {
+                showNotification(`❌ Raid Failed on ${zone.name}! Need more raid power.`);
+                logTerminal(`Failed raid attempt on ${zone.name}`);
+            }
+            
+            if (audioElements.raidSound) {
+                audioElements.raidSound();
+            }
+            
+            updateDisplay();
+            renderRaidZones();
+        }
+
+        function renderRaidZones() {
+            const container = document.getElementById('raidMap');
+            if (!container) return;
+            
+            container.innerHTML = '';
+            raidZones.slice(0, 50).forEach(zone => { // Show first 50 zones
+                const canRaid = gameState.raidPower >= zone.difficulty * 0.5;
+                
+                const div = document.createElement('div');
+                div.className = `country ${zone.controlled ? 'controlled' : canRaid ? 'affordable' : 'unaffordable'}`;
+                div.onclick = () => startRaid(zone.id);
+                div.innerHTML = `
+                    <div style="font-weight: 600; margin-bottom: 4px;">${zone.name} ${zone.controlled ? '✅' : ''}</div>
+                    <div style="font-size: 10px; opacity: 0.8; margin-bottom: 4px;">${zone.description}</div>
+                    <div style="font-size: 10px; color: #ffaa00;">Success: ${Math.min(95, Math.floor((gameState.raidPower / zone.difficulty) * 100))}%</div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Faction Functions
+        function joinFaction(factionId) {
+            const faction = factionsData.find(f => f.id === factionId);
+            if (!faction || gameState.faction === factionId) return;
+            
+            if (gameState.packets >= faction.joinCost) {
+                gameState.packets -= faction.joinCost;
+                gameState.faction = factionId;
+                gameState.reputation = 0;
+                
+                showNotification(`🧬 Joined ${faction.name}! ${faction.bonus}`);
+                logTerminal(`Joined faction: ${faction.name}`);
+                updateDisplay();
+                renderFactions();
+                
+                if (audioElements.successSound) {
+                    audioElements.successSound();
+                }
+            }
+        }
+
+        function renderFactions() {
+            const container = document.getElementById('factionsList');
+            if (!container) return;
+            
+            container.innerHTML = '';
+            factionsData.forEach(faction => {
+                const affordable = gameState.packets >= faction.joinCost && gameState.faction !== faction.id;
+                const isCurrent = gameState.faction === faction.id;
+                
+                const div = document.createElement('div');
+                div.className = `country ${isCurrent ? 'controlled' : affordable ? 'affordable' : 'unaffordable'}`;
+                div.onclick = () => joinFaction(faction.id);
+                div.innerHTML = `
+                    <div style="font-weight: 600; margin-bottom: 4px;">${faction.name} ${isCurrent ? '⭐' : ''}</div>
+                    <div style="font-size: 10px; opacity: 0.8; margin-bottom: 4px;">${faction.description}</div>
+                    <div style="font-size: 10px; opacity: 0.8; margin-bottom: 4px;">${faction.bonus}</div>
+                    <div style="font-size: 10px; color: #ffaa00;">${isCurrent ? 'Current Faction' : `Cost: ${formatNumber(faction.joinCost)} packets`}</div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // HQ Module Functions
+        function upgradeHQModule(moduleId) {
+            const module = hqModulesData.find(m => m.id === moduleId);
+            if (!module) return;
+            
+            const currentLevel = gameState.hqModules.get(moduleId) || 0;
+            if (currentLevel >= module.maxLevel) return;
+            
+            const cost = Math.floor(module.baseCost * Math.pow(1.5, currentLevel));
+            
+            if (gameState.packets >= cost) {
+                gameState.packets -= cost;
+                gameState.hqModules.set(moduleId, currentLevel + 1);
+                
+                const effect = module.effect(currentLevel + 1);
+                applyHQModuleEffect(moduleId, effect);
+                
+                showNotification(`🏢 ${module.name} upgraded to level ${currentLevel + 1}!`);
+                logTerminal(`HQ Module upgraded: ${module.name} level ${currentLevel + 1}`);
+                updateDisplay();
+                renderHQModules();
+                
+                if (audioElements.upgradeSound) {
+                    audioElements.upgradeSound();
+                }
+            }
+        }
+
+        function applyHQModuleEffect(moduleId, effect) {
+            switch(moduleId) {
+                case 'code_lab':
+                    // Upgrade bonus applied in calculations
+                    break;
+                case 'malware_forge':
+                    gameState.raidPower += effect.raidBonus;
+                    break;
+                case 'packet_vault':
+                    // Offline gain bonus
+                    break;
+                case 'neural_training':
+                    // XP and prestige bonuses
+                    break;
+            }
+        }
+
+        function renderHQModules() {
+            const container = document.getElementById('hqModulesList');
+            if (!container) return;
+            
+            container.innerHTML = '';
+            hqModulesData.forEach(module => {
+                const currentLevel = gameState.hqModules.get(module.id) || 0;
+                const cost = Math.floor(module.baseCost * Math.pow(1.5, currentLevel));
+                const affordable = gameState.packets >= cost && currentLevel < module.maxLevel;
+                const maxed = currentLevel >= module.maxLevel;
+                
+                const div = document.createElement('div');
+                div.className = `country ${maxed ? 'controlled' : affordable ? 'affordable' : 'unaffordable'}`;
+                div.onclick = () => upgradeHQModule(module.id);
+                div.innerHTML = `
+                    <div style="font-weight: 600; margin-bottom: 4px;">${module.name} ${maxed ? '⭐' : ''}</div>
+                    <div style="font-size: 10px; opacity: 0.8; margin-bottom: 4px;">${module.description}</div>
+                    <div style="font-size: 10px; color: #00ff88;">Level: ${currentLevel}/${module.maxLevel}</div>
+                    <div style="font-size: 10px; color: #ffaa00;">${maxed ? 'MAX LEVEL' : `Upgrade: ${formatNumber(cost)} packets`}</div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Leaderboard Functions
+        function renderLeaderboard() {
+            const container = document.getElementById('leaderboardList');
+            if (!container) return;
+            
+            container.innerHTML = '';
+            
+            // Show top 10 and player's position
+            const topPlayers = leaderboardData.slice(0, 10);
+            const playerRank = gameState.leaderboardRank;
+            const playerEntry = leaderboardData[playerRank - 1];
+            
+            topPlayers.forEach(player => {
+                const div = document.createElement('div');
+                div.className = `achievement-item ${player.isPlayer ? 'unlocked' : ''}`;
+                div.innerHTML = `
+                    <div class="achievement-title">#${player.rank} ${player.name}</div>
+                    <div class="achievement-description">
+                        Packets: ${formatNumber(player.packets)} | Level: ${player.level} | Prestige: ${player.prestigeLevel}
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+            
+            if (playerRank > 10) {
+                const div = document.createElement('div');
+                div.innerHTML = `<div style="text-align: center; margin: 10px 0; color: #ffaa00;">...</div>`;
+                container.appendChild(div);
+                
+                const playerDiv = document.createElement('div');
+                playerDiv.className = 'achievement-item unlocked';
+                playerDiv.innerHTML = `
+                    <div class="achievement-title">#${playerEntry.rank} ${playerEntry.name} (YOU)</div>
+                    <div class="achievement-description">
+                        Packets: ${formatNumber(playerEntry.packets)} | Level: ${playerEntry.level} | Prestige: ${playerEntry.prestigeLevel}
+                    </div>
+                `;
+                container.appendChild(playerDiv);
+            }
+        }
+
+        // Context Menu
+        function showContextMenu(event, windowId) {
+            event.preventDefault();
+            contextMenuTarget = windowId;
+            const contextMenu = document.getElementById('contextMenu');
+            contextMenu.style.display = 'block';
+            contextMenu.style.left = event.pageX + 'px';
+            contextMenu.style.top = event.pageY + 'px';
+        }
+
+        function togglePin() {
+            if (contextMenuTarget) {
+                if (gameState.pinnedApps.has(contextMenuTarget)) {
+                    gameState.pinnedApps.delete(contextMenuTarget);
+                } else {
+                    gameState.pinnedApps.add(contextMenuTarget);
+                }
+                updateTaskbar();
+                hideContextMenu();
+            }
+        }
+
+        function closeContextWindow() {
+            if (contextMenuTarget) {
+                closeWindow(contextMenuTarget);
+                hideContextMenu();
+            }
+        }
+
+        function hideContextMenu() {
+            document.getElementById('contextMenu').style.display = 'none';
+            contextMenuTarget = null;
+        }
+
+        // Hide context menu when clicking elsewhere
+        document.addEventListener('click', hideContextMenu);
+
+        // Core Game Functions
+        function hackClick() {
+            const packetsGained = gameState.clickPower;
+            gameState.packets += packetsGained;
+            gameState.totalClicks++;
+            gameState.xp += 1;
+            
+            // Add visual effects
+            if (gameState.particleEffectsEnabled) {
+                createClickParticle(packetsGained);
+            }
+            
+            if (gameState.screenShakeEnabled) {
+                addScreenShake();
+            }
+            
+            // Level up check - actual level progression
+            if (gameState.xp >= gameState.requiredXP) {
+                levelUp();
+            }
+            
+            checkAchievements();
+            updateDisplay();
+            logTerminal(`Hack executed! +${packetsGained} packets`);
+            
+            if (audioSettings.soundEnabled) {
+                playHitSound();
+            }
+        }
+        
+        function createClickParticle(packets) {
+            const button = document.querySelector('.hack-button');
+            if (!button) return;
+            
+            const particle = document.createElement('div');
+            particle.className = 'click-particle';
+            particle.textContent = `+${formatNumber(packets)}`;
+            particle.style.left = (button.offsetLeft + Math.random() * button.offsetWidth) + 'px';
+            particle.style.top = (button.offsetTop + Math.random() * button.offsetHeight) + 'px';
+            
+            document.body.appendChild(particle);
+            
+            setTimeout(() => {
+                particle.remove();
+            }, 1000);
+        }
+        
+        function addScreenShake() {
+            document.body.classList.add('screen-shake');
+            setTimeout(() => {
+                document.body.classList.remove('screen-shake');
+            }, 200);
+        }
+        
+        function playHitSound() {
+            if (audioElements.hitSound) {
+                audioElements.hitSound();
+            }
+        }
+
+        // Cyber Store Data
+        const cyberStoreData = {
+            exploits: [],
+            hardware: [],
+            encryption: [],
+            ai: [],
+            cosmetics: []
+        };
+
+        // Generate 100+ items per category
+        function generateCyberStore() {
+            const categories = ['exploits', 'hardware', 'encryption', 'ai'];
+            const cosmeticTypes = ['buttonSkin', 'background', 'musicTheme', 'font'];
+            
+            categories.forEach(category => {
+                for (let i = 0; i < 125; i++) {
+                    const tier = Math.floor(i / 25) + 1;
+                    const baseCost = (100 + i * 50) * Math.pow(10, tier - 1);
+                    
+                    let effect = {};
+                    let description = '';
+                    
+                    switch(category) {
+                        case 'exploits':
+                            effect.clickPower = Math.floor((10 + i * 5) * Math.pow(2, tier - 1));
+                            description = `Buffer Overflow v${tier}.${i % 25} - Increases click power by ${effect.clickPower}`;
+                            break;
+                        case 'hardware':
+                            effect.packetsPerSecond = Math.floor((5 + i * 2) * Math.pow(2, tier - 1));
+                            description = `Quantum Processor T${tier}.${i % 25} - Generates ${effect.packetsPerSecond} packets/sec`;
+                            break;
+                        case 'encryption':
+                            effect.costReduction = 0.05 + (i * 0.001);
+                            description = `Cipher Breaker ${tier}.${i % 25} - Reduces all costs by ${(effect.costReduction * 100).toFixed(1)}%`;
+                            break;
+                        case 'ai':
+                            effect.raidPower = Math.floor((1 + i * 0.5) * Math.pow(1.5, tier - 1));
+                            description = `Neural Net v${tier}.${i % 25} - Increases raid power by ${effect.raidPower}`;
+                            break;
+                    }
+                    
+                    cyberStoreData[category].push({
+                        id: `${category}_${i}`,
+                        name: `${category.charAt(0).toUpperCase() + category.slice(1)} Upgrade ${i + 1}`,
+                        description: description,
+                        cost: baseCost,
+                        effect: effect,
+                        owned: false
+                    });
+                }
+            });
+            
+            // Generate cosmetics
+            const cosmeticItems = [
+                { type: 'buttonSkin', name: 'Glitch Keys', description: 'Glitchy keyboard effect', cost: 1000 },
+                { type: 'buttonSkin', name: 'Neon Pulse', description: 'Pulsing neon buttons', cost: 2500 },
+                { type: 'buttonSkin', name: 'Matrix Code', description: 'Matrix rain buttons', cost: 5000 },
+                { type: 'background', name: 'Code Rain', description: 'Matrix-style background', cost: 3000 },
+                { type: 'background', name: 'Terminal Room', description: 'Dark server room', cost: 7500 },
+                { type: 'background', name: 'Mainframe', description: 'Futuristic data center', cost: 15000 },
+                { type: 'musicTheme', name: 'Lo-Fi Synthwave', description: 'Chill synthwave beats', cost: 5000 },
+                { type: 'musicTheme', name: 'Dark Techno', description: 'Industrial techno', cost: 8000 },
+                { type: 'musicTheme', name: 'Vaporwave', description: 'Retro vaporwave vibes', cost: 12000 },
+                { type: 'font', name: 'Pixel Terminal', description: 'Retro pixel font', cost: 2000 },
+                { type: 'font', name: 'Cyber Glow', description: 'Glowing cyber font', cost: 4000 },
+                { type: 'font', name: 'Matrix Script', description: 'Matrix-style glyphs', cost: 10000 }
+            ];
+            
+            cosmeticItems.forEach(item => {
+                cyberStoreData.cosmetics.push({
+                    id: `cosmetic_${item.type}_${item.name.replace(/\s+/g, '_').toLowerCase()}`,
+                    name: item.name,
+                    description: item.description,
+                    cost: item.cost,
+                    type: item.type,
+                    owned: false
+                });
+            });
+        }
+
+        // Raid Zones Data
+        const raidZones = [];
+        function generateRaidZones() {
+            const zoneTypes = ['City', 'Corporation', 'Government', 'Military', 'Bank', 'University', 'Hospital', 'Airport'];
+            const zoneNames = ['Neo Tokyo', 'Silicon Valley', 'Pentagon', 'CERN', 'Wall Street', 'MIT', 'CDC', 'Heathrow'];
+            
+            for (let i = 0; i < 100; i++) {
+                const zoneType = zoneTypes[i % zoneTypes.length];
+                const zoneName = zoneNames[i % zoneNames.length];
+                const tier = Math.floor(i / 20) + 1;
+                const difficulty = 1 + i * 0.5;
+                const reward = Math.floor((500 + i * 100) * Math.pow(1.5, tier - 1));
+                
+                raidZones.push({
+                    id: `zone_${i}`,
+                    name: `${zoneType} - ${zoneName} T${tier}`,
+                    difficulty: difficulty,
+                    reward: reward,
+                    blackmarketChance: 0.1 + (i * 0.005),
+                    controlled: false,
+                    description: `Raid difficulty: ${difficulty.toFixed(1)} | Reward: ${formatNumber(reward)} packets`
+                });
+            }
+        }
+
+        // Factions Data
+        const factionsData = [
+            {
+                id: 'shadowcode',
+                name: 'ShadowCode',
+                description: 'Elite hackers specializing in zero-day exploits',
+                bonus: '+50% click power, +25% raid success',
+                joinCost: 10000,
+                reputation: 0,
+                missions: generateFactionMissions('shadowcode')
+            },
+            {
+                id: 'bytereaper',
+                name: 'ByteReapers',
+                description: 'Aggressive collective focused on DDoS attacks',
+                bonus: '+100% packets/sec, +50% raid power',
+                joinCost: 15000,
+                reputation: 0,
+                missions: generateFactionMissions('bytereaper')
+            },
+            {
+                id: 'nullsec',
+                name: 'NullSec',
+                description: 'Anonymous network of privacy advocates',
+                bonus: '+75% stealth, +25% all bonuses',
+                joinCost: 20000,
+                reputation: 0,
+                missions: generateFactionMissions('nullsec')
+            },
+            {
+                id: 'kernel31',
+                name: 'KERNEL31',
+                description: 'Deep system infiltration specialists',
+                bonus: '+200% upgrade efficiency, +100% prestige gain',
+                joinCost: 50000,
+                reputation: 0,
+                missions: generateFactionMissions('kernel31')
+            }
+        ];
+
+        function generateFactionMissions(factionId) {
+            const missions = [];
+            for (let i = 0; i < 20; i++) {
+                missions.push({
+                    id: `${factionId}_mission_${i}`,
+                    name: `Operation ${String.fromCharCode(65 + i)}${i + 1}`,
+                    description: `Complete faction mission for reputation and rewards`,
+                    requirement: Math.floor((1000 + i * 500) * Math.pow(1.2, i)),
+                    reward: Math.floor((100 + i * 50) * Math.pow(1.3, i)),
+                    completed: false
+                });
+            }
+            return missions;
+        }
+
+        // HQ Modules Data
+        const hqModulesData = [
+            {
+                id: 'code_lab',
+                name: 'Code Lab',
+                description: 'Boosts all upgrade effectiveness',
+                baseCost: 25000,
+                level: 0,
+                maxLevel: 100,
+                effect: (level) => ({ upgradeBonus: level * 0.1 })
+            },
+            {
+                id: 'malware_forge',
+                name: 'Malware Forge',
+                description: 'Increases raid power and success rate',
+                baseCost: 35000,
+                level: 0,
+                maxLevel: 100,
+                effect: (level) => ({ raidBonus: level * 0.15 })
+            },
+            {
+                id: 'ai_core',
+                name: 'AI Core',
+                description: 'Automatically purchases upgrades',
+                baseCost: 50000,
+                level: 0,
+                maxLevel: 100,
+                effect: (level) => ({ autoUpgrade: level > 0 })
+            },
+            {
+                id: 'packet_vault',
+                name: 'Packet Vault',
+                description: 'Stores excess packets for offline gains',
+                baseCost: 40000,
+                level: 0,
+                maxLevel: 100,
+                effect: (level) => ({ offlineGain: level * 0.05 })
+            },
+            {
+                id: 'neural_training',
+                name: 'Neural Training Zone',
+                description: 'Increases XP gain and prestige bonuses',
+                baseCost: 75000,
+                level: 0,
+                maxLevel: 100,
+                effect: (level) => ({ xpBonus: level * 0.2, prestigeBonus: level * 0.1 })
+            }
+        ];
+
+        // Mock Leaderboard Data
+        const leaderboardData = [];
+        function generateLeaderboard() {
+            const hackerNames = [
+                'xXx_D4RK_H4CK3R_xXx', 'Neo_Matrix_01', 'Cyber_Ghost_99', 'Binary_Phantom',
+                'Code_Reaper', 'Digital_Ninja', 'Packet_Master', 'Zero_Day_King',
+                'Shadow_Byte', 'Quantum_Hacker', 'Data_Destroyer', 'System_Breaker',
+                'Neon_Cipher', 'Chrome_Phantom', 'Bit_Bandit', 'Logic_Bomb'
+            ];
+            
+            for (let i = 0; i < 1000; i++) {
+                const name = hackerNames[i % hackerNames.length] + '_' + Math.floor(Math.random() * 9999);
+                const packets = Math.floor(Math.random() * 10000000000) + (1000 - i) * 1000000;
+                const level = Math.floor(Math.random() * 500) + (1000 - i) / 10;
+                const prestigeLevel = Math.floor(Math.random() * 50) + (1000 - i) / 100;
+                
+                leaderboardData.push({
+                    rank: i + 1,
+                    name: name,
+                    packets: packets,
+                    level: level,
+                    prestigeLevel: prestigeLevel,
+                    isPlayer: i === gameState.leaderboardRank - 1
+                });
+            }
+        }
+
+        function levelUp() {
+            gameState.level++;
+            gameState.xp -= gameState.requiredXP;
+            gameState.requiredXP = Math.floor(gameState.requiredXP * 1.5);
+            showNotification(`🎉 Level Up! You are now level ${gameState.level}!`);
+            logTerminal(`LEVEL UP! Now level ${gameState.level}`);
+            
+            if (audioSettings.soundEnabled) {
+                successSound.currentTime = 0;
+                successSound.play().catch(() => {});
+            }
+        }
+
+        function prestige() {
+            if (gameState.packets >= gameState.prestigeCost) {
+                const prestigeGain = Math.floor((gameState.level - 1) / 10) + 1 + gameState.prestigeLevel;
+                gameState.prestigePoints += prestigeGain;
+                gameState.prestigeLevel++;
+                
+                // Increase prestige cost for next prestige
+                gameState.prestigeCost = Math.floor(gameState.prestigeCost * 10);
+                
+                // Reset game state but keep prestige bonuses
+                gameState.packets = 0;
+                gameState.totalClicks = 0;
+                gameState.clickPower = 1;
+                gameState.packetsPerSecond = 0;
+                gameState.level = 1;
+                gameState.xp = 0;
+                gameState.requiredXP = 100;
+                gameState.ownedUpgrades.clear();
+                
+                // Apply prestige bonuses
+                prestigeShopData.forEach(item => {
+                    if (item.owned) {
+                        applyPrestigeBonus(item.id);
+                    }
+                });
+                
+                countries.forEach(country => country.controlled = false);
+                
+                showNotification(`✨ Prestige ${gameState.prestigeLevel}! +${prestigeGain} Prestige Points!`);
+                logTerminal(`PRESTIGE ${gameState.prestigeLevel} COMPLETED! Gained ${prestigeGain} prestige points`);
+                
+                checkAchievements();
+                updateDisplay();
+                renderUpgrades();
+                renderWorldMap();
+                renderPrestigeShop();
+            }
+        }
+        
+        function applyPrestigeBonus(bonusId) {
+            switch(bonusId) {
+                case 'doubleClickPower':
+                    gameState.clickPower *= 2;
+                    break;
+                case 'startWithAutoClicker':
+                    gameState.packetsPerSecond += 5;
+                    break;
+                case 'fasterLeveling':
+                    // Applied during XP gain
+                    break;
+                // Add more prestige bonuses
+            }
+        }
+
+        // Upgrade Functions
+        function switchUpgradeTab(tab) {
+            currentUpgradeTab = tab;
+            document.querySelectorAll('.upgrade-tab').forEach(t => t.classList.remove('active'));
+            document.querySelector(`.upgrade-tab:nth-child(${tab === 'basic' ? 1 : tab === 'advanced' ? 2 : 3})`).classList.add('active');
+            renderUpgrades();
+        }
+
+        function buyUpgrade(upgradeId) {
+            const upgrade = Object.values(upgrades).flat().find(u => u.id === upgradeId);
+            if (!upgrade || gameState.ownedUpgrades.has(upgradeId)) return;
+            
+            const cost = Math.floor(upgrade.cost * (gameState.ownedPrestigeUpgrades.has('upgradeDiscount') ? 0.75 : 1));
+            
+            if (gameState.packets >= cost) {
+                gameState.packets -= cost;
+                gameState.ownedUpgrades.add(upgradeId);
+                
+                // Apply upgrade effects
+                if (upgrade.effect.clickPower) gameState.clickPower += upgrade.effect.clickPower;
+                if (upgrade.effect.packetsPerSecond) gameState.packetsPerSecond += upgrade.effect.packetsPerSecond;
+                
+                showNotification(`🔧 Upgrade purchased: ${upgrade.title}!`);
+                logTerminal(`Upgrade purchased: ${upgrade.title}`);
+                checkAchievements();
+                updateDisplay();
+                renderUpgrades();
+                
+                if (audioSettings.soundEnabled) {
+                    successSound.currentTime = 0;
+                    successSound.play().catch(() => {});
+                }
+            }
+        }
+
+        function renderUpgrades() {
+            const container = document.getElementById('upgradeList');
+            if (!container) return;
+            
+            container.innerHTML = '';
+            const currentUpgrades = upgrades[currentUpgradeTab];
+            
+            currentUpgrades.forEach(upgrade => {
+                const cost = Math.floor(upgrade.cost * (gameState.ownedPrestigeUpgrades.has('upgradeDiscount') ? 0.75 : 1));
+                const affordable = gameState.packets >= cost && !gameState.ownedUpgrades.has(upgrade.id);
+                const owned = gameState.ownedUpgrades.has(upgrade.id);
+                
+                const div = document.createElement('div');
+                div.className = `upgrade-item ${owned ? 'owned' : affordable ? 'affordable' : 'unaffordable'}`;
+                div.onclick = () => buyUpgrade(upgrade.id);
+                div.innerHTML = `
+                    <div class="upgrade-title">${upgrade.title} ${owned ? '✅' : ''}</div>
+                    <div class="upgrade-description">${upgrade.description}</div>
+                    <div class="upgrade-cost">Cost: ${formatNumber(cost)} packets</div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Country Functions
+        function controlCountry(countryName) {
+            const country = countries.find(c => c.name === countryName);
+            if (!country || country.controlled) return;
+            
+            if (gameState.packets >= country.cost) {
+                gameState.packets -= country.cost;
+                country.controlled = true;
+                showNotification(`🌍 ${countryName} controlled! ${country.bonus}`);
+                logTerminal(`Country controlled: ${countryName} - ${country.bonus}`);
+                checkAchievements();
+                updateDisplay();
+                renderWorldMap();
+                
+                if (audioSettings.soundEnabled) {
+                    successSound.currentTime = 0;
+                    successSound.play().catch(() => {});
+                }
+            }
+        }
+
+        function renderWorldMap() {
+            const container = document.getElementById('worldMap');
+            if (!container) return;
+            
+            container.innerHTML = '';
+            countries.forEach(country => {
+                const affordable = gameState.packets >= country.cost && !country.controlled;
+                
+                const div = document.createElement('div');
+                div.className = `country ${country.controlled ? 'controlled' : affordable ? 'affordable' : 'unaffordable'}`;
+                div.onclick = () => controlCountry(country.name);
+                div.innerHTML = `
+                    <div style="font-weight: 600; margin-bottom: 4px;">${country.name} ${country.controlled ? '✅' : ''}</div>
+                    <div style="font-size: 10px; opacity: 0.8; margin-bottom: 4px;">${country.bonus}</div>
+                    <div style="font-size: 10px; color: #ffaa00;">Cost: ${formatNumber(country.cost)} packets</div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Achievement Functions
+        function checkAchievements() {
+            achievementsData.forEach(achievement => {
+                if (achievement.unlocked) return;
+                
+                let shouldUnlock = false;
+                switch (achievement.id) {
+                    case 'firstClick':
+                        shouldUnlock = gameState.totalClicks >= 1;
+                        break;
+                    case 'reachLevel5':
+                        shouldUnlock = gameState.level >= 5;
+                        break;
+                    case 'reachLevel10':
+                        shouldUnlock = gameState.level >= 10;
+                        break;
+                    case 'reachLevel20':
+                        shouldUnlock = gameState.level >= 20;
+                        break;
+                    case 'reachLevel50':
+                        shouldUnlock = gameState.level >= 50;
+                        break;
+                    case 'reachLevel100':
+                        shouldUnlock = gameState.level >= 100;
+                        break;
+                    case '100Clicks':
+                        shouldUnlock = gameState.totalClicks >= 100;
+                        break;
+                    case '1000Clicks':
+                        shouldUnlock = gameState.totalClicks >= 1000;
+                        break;
+                    case '10000Clicks':
+                        shouldUnlock = gameState.totalClicks >= 10000;
+                        break;
+                    case '100000Clicks':
+                        shouldUnlock = gameState.totalClicks >= 100000;
+                        break;
+                    case '10000Packets':
+                        shouldUnlock = gameState.packets >= 10000;
+                        break;
+                    case '1000000Packets':
+                        shouldUnlock = gameState.packets >= 1000000;
+                        break;
+                    case '100000000Packets':
+                        shouldUnlock = gameState.packets >= 100000000;
+                        break;
+                    case 'controlUSA':
+                        shouldUnlock = countries.find(c => c.name === 'USA').controlled;
+                        break;
+                    case 'controlAllCountries':
+                        shouldUnlock = countries.every(c => c.controlled);
+                        break;
+                    case 'firstUpgrade':
+                        shouldUnlock = gameState.ownedUpgrades.size > 0;
+                        break;
+                    case 'firstPrestige':
+                        shouldUnlock = gameState.prestigeLevel > 0;
+                        break;
+                }
+
+                if (shouldUnlock) {
+                    earnAchievement(achievement);
+                }
+            });
+        }
+
+        function earnAchievement(achievement) {
+            achievement.unlocked = true;
+            
+            const multiplier = gameState.ownedPrestigeUpgrades.has('achievementBonus') ? 2 : 1;
+            const reward = achievement.reward * multiplier;
+            
+            if (achievement.type === 'prestige') {
+                gameState.prestigePoints += reward;
+                showNotification(`🏆 Achievement: ${achievement.title}! +${reward} Prestige Points`);
+            } else {
+                gameState.packets += reward;
+                showNotification(`🏆 Achievement: ${achievement.title}! +${reward} Packets`);
+            }
+            
+            logTerminal(`Achievement unlocked: ${achievement.title}! Reward: ${reward} ${achievement.type === 'prestige' ? 'Prestige Points' : 'Packets'}`);
+            
+            if (audioSettings.soundEnabled) {
+                successSound.currentTime = 0;
+                successSound.play().catch(() => {});
+            }
+            
+            renderAchievements();
+        }
+
+        function renderAchievements() {
+            const container = document.getElementById('achievementsList');
+            const countEl = document.getElementById('achievementCount');
+            const totalEl = document.getElementById('totalAchievements');
+            
+            if (!container) return;
+
+            container.innerHTML = '';
+            const unlockedCount = achievementsData.filter(a => a.unlocked).length;
+            
+            if (countEl) countEl.textContent = unlockedCount;
+            if (totalEl) totalEl.textContent = achievementsData.length;
+
+            achievementsData.forEach(achievement => {
+                const div = document.createElement('div');
+                div.className = `achievement-item ${achievement.unlocked ? 'unlocked' : ''}`;
+                div.innerHTML = `
+                    <div class="achievement-title">${achievement.title} ${achievement.unlocked ? '✅' : '🔒'}</div>
+                    <div class="achievement-description">${achievement.description}</div>
+                    <div style="font-size: 10px; color: #ffaa00; margin-top: 4px;">Reward: ${achievement.reward} ${achievement.type === 'prestige' ? 'Prestige Points' : 'Packets'}</div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Prestige Shop Functions
+        function buyPrestigeUpgrade(upgradeId) {
+            const upgrade = prestigeShopData.find(u => u.id === upgradeId);
+            if (!upgrade || upgrade.owned) return;
+            
+            if (gameState.prestigePoints >= upgrade.cost) {
+                gameState.prestigePoints -= upgrade.cost;
+                upgrade.owned = true;
+                gameState.ownedPrestigeUpgrades.add(upgradeId);
+                
+                showNotification(`✨ Prestige upgrade purchased: ${upgrade.title}!`);
+                logTerminal(`Prestige upgrade purchased: ${upgrade.title}`);
+                updateDisplay();
+                renderPrestigeShop();
+                
+                if (audioSettings.soundEnabled) {
+                    successSound.currentTime = 0;
+                    successSound.play().catch(() => {});
+                }
+            }
+        }
+
+        function renderPrestigeShop() {
+            const container = document.getElementById('prestigeShopList');
+            const pointsEl = document.getElementById('prestigePointsShop');
+            
+            if (!container) return;
+
+            container.innerHTML = '';
+            if (pointsEl) pointsEl.textContent = formatNumber(gameState.prestigePoints);
+
+            prestigeShopData.forEach(item => {
+                const affordable = gameState.prestigePoints >= item.cost && !item.owned;
+                
+                const div = document.createElement('div');
+                div.className = `prestige-shop-item ${item.owned ? 'owned' : affordable ? 'affordable' : 'unaffordable'}`;
+                div.onclick = () => buyPrestigeUpgrade(item.id);
+                div.innerHTML = `
+                    <div class="prestige-shop-item-title">${item.title} ${item.owned ? '✅' : ''}</div>
+                    <div class="prestige-shop-item-description">${item.description}</div>
+                    <div class="prestige-shop-item-cost">Cost: ${item.cost} Prestige Points</div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Minigame Functions
+        function startMemoryGame() {
+            const content = document.getElementById('minigamesContent');
+            const symbols = ['🔒', '🔑', '💻', '🌐', '🔥', '⚡', '💎', '🎯'];
+            let cards = [...symbols, ...symbols].sort(() => Math.random() - 0.5);
+            let flippedCards = [];
+            let matchedPairs = 0;
+            
+            content.innerHTML = `
+                <div style="text-align: center; margin-bottom: 15px;">
+                    <h3>Memory Hack - Match the pairs!</h3>
+                    <div>Pairs matched: <span id="pairsMatched">0</span>/8</div>
+                </div>
+                <div class="memory-game" id="memoryGame"></div>
+                <button onclick="resetMinigames()" style="margin-top: 15px; padding: 8px 16px; background: #ff4444; color: white; border: none; border-radius: 4px; cursor: pointer;">Back to Games</button>
+            `;
+            
+            const gameContainer = document.getElementById('memoryGame');
+            cards.forEach((symbol, index) => {
+                const card = document.createElement('div');
+                card.className = 'memory-card';
+                card.dataset.symbol = symbol;
+                card.dataset.index = index;
+                card.onclick = () => flipCard(card);
+                gameContainer.appendChild(card);
+            });
+            
+            function flipCard(card) {
+                if (flippedCards.length === 2 || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+                
+                card.textContent = card.dataset.symbol;
+                card.classList.add('flipped');
+                flippedCards.push(card);
+                
+                if (flippedCards.length === 2) {
+                    setTimeout(() => {
+                        if (flippedCards[0].dataset.symbol === flippedCards[1].dataset.symbol) {
+                            flippedCards.forEach(c => c.classList.add('matched'));
+                            matchedPairs++;
+                            document.getElementById('pairsMatched').textContent = matchedPairs;
+                            
+                            if (matchedPairs === 8) {
+                                const reward = 1000 + (gameState.level * 50);
+                                gameState.packets += reward;
+                                showNotification(`🎮 Memory Game Won! +${reward} packets!`);
+                                checkAchievements();
+                                updateDisplay();
+                            }
+                        } else {
+                            flippedCards.forEach(c => {
+                                c.textContent = '';
+                                c.classList.remove('flipped');
+                            });
+                        }
+                        flippedCards = [];
+                    }, 1000);
+                }
+            }
+        }
+
+        function startHackingGame() {
+            const content = document.getElementById('minigamesContent');
+            const codes = ['0101', '1010', '1100', '0011', '1001', '0110'];
+            const targetCode = codes[Math.floor(Math.random() * codes.length)];
+            let attempts = 0;
+            const maxAttempts = 5;
+            
+            content.innerHTML = `
+                <div style="text-align: center; margin-bottom: 15px;">
+                    <h3>Code Breaker - Crack the 4-digit binary code!</h3>
+                    <div>Attempts left: <span id="attemptsLeft">${maxAttempts}</span></div>
+                    <div>Hint: Each digit is 0 or 1</div>
+                </div>
+                <div style="text-align: center;">
+                    <input type="text" id="codeInput" maxlength="4" placeholder="0000" style="padding: 10px; font-size: 18px; text-align: center; margin-bottom: 10px;">
+                    <br>
+                    <button onclick="checkCode()" style="padding: 10px 20px; background: #00ff88; color: black; border: none; border-radius: 4px; cursor: pointer; margin: 5px;">Submit Code</button>
+                    <button onclick="resetMinigames()" style="padding: 10px 20px; background: #ff4444; color: white; border: none; border-radius: 4px; cursor: pointer; margin: 5px;">Back to Games</button>
+                </div>
+                <div id="codeResults" style="margin-top: 15px; text-align: center;"></div>
+            `;
+            
+            window.checkCode = function() {
+                const input = document.getElementById('codeInput').value;
+                if (input.length !== 4 || !/^[01]+$/.test(input)) {
+                    showNotification('❌ Please enter a 4-digit binary code (0s and 1s only)');
+                    return;
+                }
+                
+                attempts++;
+                const attemptsLeft = maxAttempts - attempts;
+                document.getElementById('attemptsLeft').textContent = attemptsLeft;
+                
+                if (input === targetCode) {
+                    const reward = 1500 + (gameState.level * 75);
+                    gameState.packets += reward;
+                    showNotification(`🎮 Code Cracked! +${reward} packets!`);
+                    document.getElementById('codeResults').innerHTML = `<div style="color: #00ff88;">✅ CORRECT! Code was ${targetCode}</div>`;
+                    checkAchievements();
+                    updateDisplay();
+                } else if (attemptsLeft === 0) {
+                    document.getElementById('codeResults').innerHTML = `<div style="color: #ff4444;">❌ FAILED! Code was ${targetCode}</div>`;
+                } else {
+                    const correctDigits = input.split('').filter((digit, index) => digit === targetCode[index]).length;
+                    document.getElementById('codeResults').innerHTML += `<div>Attempt ${attempts}: ${input} - ${correctDigits} correct positions</div>`;
+                }
+                
+                document.getElementById('codeInput').value = '';
+            };
+        }
+
+        function startReactionGame() {
+            const content = document.getElementById('minigamesContent');
+            let gameActive = false;
+            let startTime = 0;
+            
+            content.innerHTML = `
+                <div style="text-align: center; margin-bottom: 15px;">
+                    <h3>Reaction Test - Click when the circle turns green!</h3>
+                    <div>Best time: <span id="bestTime">-</span>ms</div>
+                </div>
+                <div style="text-align: center;">
+                    <div id="reactionCircle" style="width: 200px; height: 200px; border-radius: 50%; background: #ff4444; margin: 20px auto; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 18px; color: white;">Click to Start</div>
+                    <button onclick="resetMinigames()" style="padding: 10px 20px; background: #ff4444; color: white; border: none; border-radius: 4px; cursor: pointer; margin-top: 15px;">Back to Games</button>
+                </div>
+                <div id="reactionResults" style="margin-top: 15px; text-align: center;"></div>
+            `;
+            
+            const circle = document.getElementById('reactionCircle');
+            circle.onclick = function() {
+                if (!gameActive) {
+                    // Start game
+                    circle.style.background = '#ff4444';
+                    circle.textContent = 'Wait...';
+                    circle.style.cursor = 'not-allowed';
+                    
+                    const delay = 2000 + Math.random() * 3000; // 2-5 seconds
+                    setTimeout(() => {
+                        if (circle.style.background !== '#ff4444') return; // Game was reset
+                        circle.style.background = '#00ff88';
+                        circle.textContent = 'CLICK NOW!';
+                        circle.style.cursor = 'pointer';
+                        gameActive = true;
+                        startTime = Date.now();
+                    }, delay);
+                } else {
+                    // Record reaction time
+                    const reactionTime = Date.now() - startTime;
+                    gameActive = false;
+                    
+                    let reward = 0;
+                    let message = '';
+                    if (reactionTime < 200) {
+                        reward = 2000;
+                        message = 'Lightning Fast! ⚡';
+                    } else if (reactionTime < 300) {
+                        reward = 1500;
+                        message = 'Excellent! 🎯';
+                    } else if (reactionTime < 500) {
+                        reward = 1000;
+                        message = 'Good! 👍';
+                    } else {
+                        reward = 500;
+                        message = 'Not bad! 😊';
+                    }
+                    
+                    reward += gameState.level * 25;
+                    gameState.packets += reward;
+                    
+                    circle.style.background = '#ffaa00';
+                    circle.textContent = 'Click to Restart';
+                    circle.style.cursor = 'pointer';
+                    
+                    document.getElementById('reactionResults').innerHTML = `<div style="color: #00ff88;">${message} Reaction: ${reactionTime}ms - +${reward} packets!</div>`;
+                    
+                    showNotification(`🎮 ${message} +${reward} packets!`);
+                    checkAchievements();
+                    updateDisplay();
+                }
+            };
+        }
+
+        function startClickerGame() {
+            const content = document.getElementById('minigamesContent');
+            let clicks = 0;
+            let timeLeft = 10;
+            let gameRunning = false;
+            let gameInterval;
+            
+            content.innerHTML = `
+                <div style="text-align: center; margin-bottom: 15px;">
+                    <h3>Speed Hacker - Click as fast as you can!</h3>
+                    <div>Time: <span id="timeLeft">10</span>s | Clicks: <span id="clickCount">0</span></div>
+                </div>
+                <div style="text-align: center;">
+                    <button id="speedClickButton" onclick="speedClick()" style="width: 200px; height: 200px; border-radius: 50%; background: #00ff88; color: black; border: none; font-size: 24px; cursor: pointer; margin: 20px;">START!</button>
+                    <br>
+                    <button onclick="resetMinigames()" style="padding: 10px 20px; background: #ff4444; color: white; border: none; border-radius: 4px; cursor: pointer; margin-top: 15px;">Back to Games</button>
+                </div>
+                <div id="speedResults" style="margin-top: 15px; text-align: center;"></div>
+            `;
+            
+            window.speedClick = function() {
+                if (!gameRunning) {
+                    gameRunning = true;
+                    clicks = 0;
+                    timeLeft = 10;
+                    document.getElementById('speedClickButton').textContent = 'CLICK!';
+                    
+                    gameInterval = setInterval(() => {
+                        timeLeft--;
+                        document.getElementById('timeLeft').textContent = timeLeft;
+                        
+                        if (timeLeft <= 0) {
+                            clearInterval(gameInterval);
+                            gameRunning = false;
+                            
+                            const cps = clicks / 10;
+                            let reward = clicks * 100;
+                            let bonus = '';
+                            
+                            if (cps >= 10) {
+                                reward *= 3;
+                                bonus = ' (Speed Demon Bonus!)';
+                            } else if (cps >= 7) {
+                                reward *= 2;
+                                bonus = ' (Fast Fingers Bonus!)';
+                            }
+                            
+                            reward += gameState.level * 50;
+                            gameState.packets += reward;
+                            
+                            document.getElementById('speedClickButton').textContent = 'RESTART';
+                            document.getElementById('speedResults').innerHTML = `<div style="color: #00ff88;">Final Score: ${clicks} clicks (${cps.toFixed(1)} CPS)${bonus} - +${reward} packets!</div>`;
+                            
+                            showNotification(`🎮 Speed Game Complete! +${reward} packets!`);
+                            checkAchievements();
+                            updateDisplay();
+                        }
+                    }, 1000);
+                } else {
+                    clicks++;
+                    document.getElementById('clickCount').textContent = clicks;
+                }
+            };
+        }
+
+        function startPasswordGame() {
+            const content = document.getElementById('minigamesContent');
+            const passwords = ['password123', 'admin', 'letmein', 'qwerty', '123456', 'welcome', 'login', 'master'];
+            const targetPassword = passwords[Math.floor(Math.random() * passwords.length)];
+            let attempts = 0;
+            const maxAttempts = 3;
+            
+            content.innerHTML = `
+                <div style="text-align: center; margin-bottom: 15px;">
+                    <h3>Password Cracker - Guess the common password!</h3>
+                    <div>Attempts left: <span id="passwordAttempts">${maxAttempts}</span></div>
+                    <div>Hint: Common weak passwords</div>
+                </div>
+                <div style="text-align: center;">
+                    <input type="text" id="passwordInput" placeholder="Enter password..." style="padding: 10px; font-size: 16px; text-align: center; margin-bottom: 10px;">
+                    <br>
+                    <button onclick="checkPassword()" style="padding: 10px 20px; background: #00ff88; color: black; border: none; border-radius: 4px; cursor: pointer; margin: 5px;">Try Password</button>
+                    <button onclick="resetMinigames()" style="padding: 10px 20px; background: #ff4444; color: white; border: none; border-radius: 4px; cursor: pointer; margin: 5px;">Back to Games</button>
+                </div>
+                <div id="passwordResults" style="margin-top: 15px; text-align: center;"></div>
+            `;
+            
+            window.checkPassword = function() {
+                const input = document.getElementById('passwordInput').value.toLowerCase();
+                attempts++;
+                const attemptsLeft = maxAttempts - attempts;
+                document.getElementById('passwordAttempts').textContent = attemptsLeft;
+                
+                if (input === targetPassword) {
+                    const reward = 1200 + (gameState.level * 60);
+                    gameState.packets += reward;
+                    showNotification(`🎮 Password Cracked! +${reward} packets!`);
+                    document.getElementById('passwordResults').innerHTML = `<div style="color: #00ff88;">✅ ACCESS GRANTED! Password was "${targetPassword}"</div>`;
+                    checkAchievements();
+                    updateDisplay();
+                } else if (attemptsLeft === 0) {
+                    document.getElementById('passwordResults').innerHTML = `<div style="color: #ff4444;">❌ ACCESS DENIED! Password was "${targetPassword}"</div>`;
+                } else {
+                    document.getElementById('passwordResults').innerHTML += `<div>Attempt ${attempts}: "${input}" - DENIED</div>`;
+                }
+                
+                document.getElementById('passwordInput').value = '';
+            };
+        }
+
+        function startSequenceGame() {
+            const content = document.getElementById('minigamesContent');
+            let sequence = [];
+            let playerSequence = [];
+            let round = 1;
+            let showingSequence = false;
+            
+            content.innerHTML = `
+                <div style="text-align: center; margin-bottom: 15px;">
+                    <h3>Sequence Hack - Remember the pattern!</h3>
+                    <div>Round: <span id="sequenceRound">1</span></div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; width: 200px; margin: 20px auto;">
+                        <button class="sequence-btn" data-color="red" style="width: 90px; height: 90px; background: #ff4444; border: none; border-radius: 8px; cursor: pointer;"></button>
+                        <button class="sequence-btn" data-color="green" style="width: 90px; height: 90px; background: #00ff88; border: none; border-radius: 8px; cursor: pointer;"></button>
+                        <button class="sequence-btn" data-color="blue" style="width: 90px; height: 90px; background: #4488ff; border: none; border-radius: 8px; cursor: pointer;"></button>
+                        <button class="sequence-btn" data-color="yellow" style="width: 90px; height: 90px; background: #ffaa00; border: none; border-radius: 8px; cursor: pointer;"></button>
+                    </div>
+                    <button onclick="startSequence()" id="sequenceStart" style="padding: 10px 20px; background: #00ff88; color: black; border: none; border-radius: 4px; cursor: pointer; margin: 5px;">Start Game</button>
+                    <button onclick="resetMinigames()" style="padding: 10px 20px; background: #ff4444; color: white; border: none; border-radius: 4px; cursor: pointer; margin: 5px;">Back to Games</button>
+                </div>
+                <div id="sequenceResults" style="margin-top: 15px; text-align: center;"></div>
+            `;
+            
+            const buttons = document.querySelectorAll('.sequence-btn');
+            buttons.forEach(btn => {
+                btn.onclick = () => {
+                    if (showingSequence) return;
+                    playerSequence.push(btn.dataset.color);
+                    flashButton(btn);
+                    checkSequence();
+                };
+            });
+            
+            function flashButton(btn) {
+                btn.style.opacity = '0.5';
+                setTimeout(() => btn.style.opacity = '1', 200);
+            }
+            
+            function showSequence() {
+                showingSequence = true;
+                let index = 0;
+                const interval = setInterval(() => {
+                    if (index >= sequence.length) {
+                        clearInterval(interval);
+                        showingSequence = false;
+                        return;
+                    }
+                    
+                    const color = sequence[index];
+                    const btn = document.querySelector(`[data-color="${color}"]`);
+                    flashButton(btn);
+                    index++;
+                }, 600);
+            }
+            
+            function checkSequence() {
+                const currentIndex = playerSequence.length - 1;
+                
+                if (playerSequence[currentIndex] !== sequence[currentIndex]) {
+                    // Wrong sequence
+                    document.getElementById('sequenceResults').innerHTML = `<div style="color: #ff4444;">❌ Wrong sequence! Made it to round ${round}</div>`;
+                    const reward = (round - 1) * 300 + gameState.level * 25;
+                    if (reward > 0) {
+                        gameState.packets += reward;
+                        showNotification(`🎮 Sequence Game! +${reward} packets!`);
+                        updateDisplay();
+                    }
+                    return;
+                }
+                
+                if (playerSequence.length === sequence.length) {
+                    // Completed round
+                    round++;
+                    playerSequence = [];
+                    sequence.push(['red', 'green', 'blue', 'yellow'][Math.floor(Math.random() * 4)]);
+                    document.getElementById('sequenceRound').textContent = round;
+                    
+                    if (round > 10) {
+                        // Won the game
+                        const reward = 3000 + gameState.level * 150;
+                        gameState.packets += reward;
+                        showNotification(`🎮 Sequence Master! +${reward} packets!`);
+                        document.getElementById('sequenceResults').innerHTML = `<div style="color: #00ff88;">🏆 PERFECT! Completed all 10 rounds!</div>`;
+                        checkAchievements();
+                        updateDisplay();
+                        return;
+                    }
+                    
+                    setTimeout(showSequence, 1000);
+                }
+            }
+            
+            window.startSequence = function() {
+                sequence = [['red', 'green', 'blue', 'yellow'][Math.floor(Math.random() * 4)]];
+                playerSequence = [];
+                round = 1;
+                document.getElementById('sequenceRound').textContent = round;
+                document.getElementById('sequenceResults').innerHTML = '';
+                showSequence();
+            };
+        }
+
+        function startMathGame() {
+            const content = document.getElementById('minigamesContent');
+            let score = 0;
+            let timeLeft = 30;
+            let gameActive = false;
+            let gameInterval;
+            
+            content.innerHTML = `
+                <div style="text-align: center; margin-bottom: 15px;">
+                    <h3>Binary Calculator - Convert to decimal!</h3>
+                    <div>Time: <span id="mathTime">30</span>s | Score: <span id="mathScore">0</span></div>
+                </div>
+                <div style="text-align: center;">
+                    <div id="mathProblem" style="font-size: 24px; margin: 20px; min-height: 30px;">Click Start to begin!</div>
+                    <input type="number" id="mathAnswer" placeholder="Answer" style="padding: 10px; font-size: 16px; text-align: center; margin-bottom: 10px;" disabled>
+                    <br>
+                    <button onclick="startMathGame()" id="mathStart" style="padding: 10px 20px; background: #00ff88; color: black; border: none; border-radius: 4px; cursor: pointer; margin: 5px;">Start Game</button>
+                    <button onclick="checkMathAnswer()" id="mathSubmit" style="padding: 10px 20px; background: #4488ff; color: white; border: none; border-radius: 4px; cursor: pointer; margin: 5px;" disabled>Submit</button>
+                    <button onclick="resetMinigames()" style="padding: 10px 20px; background: #ff4444; color: white; border: none; border-radius: 4px; cursor: pointer; margin: 5px;">Back to Games</button>
+                </div>
+                <div id="mathResults" style="margin-top: 15px; text-align: center;"></div>
+            `;
+            
+            let currentAnswer = 0;
+            
+            function generateProblem() {
+                const binary = Math.floor(Math.random() * 255).toString(2);
+                currentAnswer = parseInt(binary, 2);
+                document.getElementById('mathProblem').textContent = `Convert: ${binary} (binary) = ? (decimal)`;
+            }
+            
+            window.startMathGame = function() {
+                if (!gameActive) {
+                    gameActive = true;
+                    score = 0;
+                    timeLeft = 30;
+                    document.getElementById('mathAnswer').disabled = false;
+                    document.getElementById('mathSubmit').disabled = false;
+                    document.getElementById('mathStart').textContent = 'Playing...';
+                    document.getElementById('mathStart').disabled = true;
+                    generateProblem();
+                    
+                    gameInterval = setInterval(() => {
+                        timeLeft--;
+                        document.getElementById('mathTime').textContent = timeLeft;
+                        
+                        if (timeLeft <= 0) {
+                            clearInterval(gameInterval);
+                            gameActive = false;
+                            const reward = score * 200 + gameState.level * 50;
+                            gameState.packets += reward;
+                            
+                            document.getElementById('mathAnswer').disabled = true;
+                            document.getElementById('mathSubmit').disabled = true;
+                            document.getElementById('mathStart').textContent = 'Restart';
+                            document.getElementById('mathStart').disabled = false;
+                            document.getElementById('mathProblem').textContent = 'Time\'s up!';
+                            document.getElementById('mathResults').innerHTML = `<div style="color: #00ff88;">Final Score: ${score} correct - +${reward} packets!</div>`;
+                            
+                            showNotification(`🎮 Math Game Complete! +${reward} packets!`);
+                            checkAchievements();
+                            updateDisplay();
+                        }
+                    }, 1000);
+                }
+            };
+            
+            window.checkMathAnswer = function() {
+                if (!gameActive) return;
+                
+                const answer = parseInt(document.getElementById('mathAnswer').value);
+                if (answer === currentAnswer) {
+                    score++;
+                    document.getElementById('mathScore').textContent = score;
+                    document.getElementById('mathResults').innerHTML = `<div style="color: #00ff88;">✅ Correct!</div>`;
+                } else {
+                    document.getElementById('mathResults').innerHTML = `<div style="color: #ff4444;">❌ Wrong! Answer was ${currentAnswer}</div>`;
+                }
+                
+                document.getElementById('mathAnswer').value = '';
+                generateProblem();
+            };
+        }
+
+        function startTimingGame() {
+            const content = document.getElementById('minigamesContent');
+            let gameActive = false;
+            let targetTime = 0;
+            let startTime = 0;
+            
+            content.innerHTML = `
+                <div style="text-align: center; margin-bottom: 15px;">
+                    <h3>Perfect Timing - Stop at exactly the right time!</h3>
+                    <div>Target: <span id="targetTime">-</span> seconds</div>
+                </div>
+                <div style="text-align: center;">
+                    <div id="timingDisplay" style="font-size: 48px; margin: 20px; min-height: 60px; color: #00ff88;">0.00</div>
+                    <button onclick="startTiming()" id="timingButton" style="padding: 15px 30px; background: #00ff88; color: black; border: none; border-radius: 8px; cursor: pointer; font-size: 18px; margin: 5px;">Start Timer</button>
+                    <button onclick="resetMinigames()" style="padding: 10px 20px; background: #ff4444; color: white; border: none; border-radius: 4px; cursor: pointer; margin: 5px;">Back to Games</button>
+                </div>
+                <div id="timingResults" style="margin-top: 15px; text-align: center;"></div>
+            `;
+            
+            let timingInterval;
+            
+            window.startTiming = function() {
+                if (!gameActive) {
+                    gameActive = true;
+                    targetTime = 3 + Math.random() * 7; // 3-10 seconds
+                    startTime = Date.now();
+                    document.getElementById('targetTime').textContent = targetTime.toFixed(2);
+                    document.getElementById('timingButton').textContent = 'STOP!';
+                    document.getElementById('timingButton').style.background = '#ff4444';
+                    
+                    timingInterval = setInterval(() => {
+                        const elapsed = (Date.now() - startTime) / 1000;
+                        document.getElementById('timingDisplay').textContent = elapsed.toFixed(2);
+                    }, 10);
+                } else {
+                    clearInterval(timingInterval);
+                    gameActive = false;
+                    
+                    const finalTime = (Date.now() - startTime) / 1000;
+                    const difference = Math.abs(finalTime - targetTime);
+                    
+                    let reward = 0;
+                    let message = '';
+                    
+                    if (difference < 0.1) {
+                        reward = 2500;
+                        message = 'PERFECT! ⚡';
+                    } else if (difference < 0.3) {
+                        reward = 2000;
+                        message = 'Excellent! 🎯';
+                    } else if (difference < 0.5) {
+                        reward = 1500;
+                        message = 'Great! 👍';
+                    } else if (difference < 1.0) {
+                        reward = 1000;
+                        message = 'Good! 😊';
+                    } else {
+                        reward = 500;
+                        message = 'Nice try! 😅';
+                    }
+                    
+                    reward += gameState.level * 75;
+                    gameState.packets += reward;
+                    
+                    document.getElementById('timingButton').textContent = 'Restart';
+                    document.getElementById('timingButton').style.background = '#00ff88';
+                    document.getElementById('timingResults').innerHTML = `<div style="color: #00ff88;">${message} Time: ${finalTime.toFixed(2)}s (off by ${difference.toFixed(2)}s) - +${reward} packets!</div>`;
+                    
+                    showNotification(`🎮 ${message} +${reward} packets!`);
+                    checkAchievements();
+                    updateDisplay();
+                }
+            };
+        }
+
+        function startPatternGame() {
+            const content = document.getElementById('minigamesContent');
+            const patterns = [
+                [1, 2, 3, 4, 5],
+                [2, 4, 6, 8, 10],
+                [1, 1, 2, 3, 5],
+                [1, 4, 9, 16, 25],
+                [3, 6, 12, 24, 48]
+            ];
+            const pattern = patterns[Math.floor(Math.random() * patterns.length)];
+            const nextNumber = getNextInPattern(pattern);
+            
+            function getNextInPattern(arr) {
+                if (arr[0] === 1 && arr[1] === 2) return arr[arr.length - 1] + 1; // 1,2,3,4,5 -> 6
+                if (arr[0] === 2 && arr[1] === 4) return arr[arr.length - 1] + 2; // 2,4,6,8,10 -> 12
+                if (arr[0] === 1 && arr[1] === 1 && arr[2] === 2) return arr[arr.length - 1] + arr[arr.length - 2]; // Fibonacci
+                if (arr[0] === 1 && arr[1] === 4) return (arr.length + 1) ** 2; // Squares: 1,4,9,16,25 -> 36
+                if (arr[0] === 3 && arr[1] === 6) return arr[arr.length - 1] * 2; // 3,6,12,24,48 -> 96
+                return 0;
+            }
+            
+            content.innerHTML = `
+                <div style="text-align: center; margin-bottom: 15px;">
+                    <h3>Pattern Matcher - Find the next number!</h3>
+                    <div>What comes next in this sequence?</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 24px; margin: 20px;">${pattern.join(', ')}, ?</div>
+                    <input type="number" id="patternAnswer" placeholder="Next number" style="padding: 10px; font-size: 16px; text-align: center; margin-bottom: 10px;">
+                    <br>
+                    <button onclick="checkPattern()" style="padding: 10px 20px; background: #00ff88; color: black; border: none; border-radius: 4px; cursor: pointer; margin: 5px;">Submit Answer</button>
+                    <button onclick="resetMinigames()" style="padding: 10px 20px; background: #ff4444; color: white; border: none; border-radius: 4px; cursor: pointer; margin: 5px;">Back to Games</button>
+                </div>
+                <div id="patternResults" style="margin-top: 15px; text-align: center;"></div>
+            `;
+            
+            window.checkPattern = function() {
+                const answer = parseInt(document.getElementById('patternAnswer').value);
+                
+                if (answer === nextNumber) {
+                    const reward = 1800 + gameState.level * 90;
+                    gameState.packets += reward;
+                    showNotification(`🎮 Pattern Found! +${reward} packets!`);
+                    document.getElementById('patternResults').innerHTML = `<div style="color: #00ff88;">✅ Correct! The answer was ${nextNumber}</div>`;
+                    checkAchievements();
+                    updateDisplay();
+                } else {
+                    document.getElementById('patternResults').innerHTML = `<div style="color: #ff4444;">❌ Wrong! The answer was ${nextNumber}</div>`;
+                }
+            };
+        }
+
+        function startWordGame() {
+            const content = document.getElementById('minigamesContent');
+            const words = ['HACKER', 'BINARY', 'PACKET', 'CRYPTO', 'MATRIX', 'CIPHER', 'DECODE', 'TROJAN'];
+            const word = words[Math.floor(Math.random() * words.length)];
+            const scrambled = word.split('').sort(() => Math.random() - 0.5).join('');
+            
+            content.innerHTML = `
+                <div style="text-align: center; margin-bottom: 15px;">
+                    <h3>Word Decoder - Unscramble the tech word!</h3>
+                    <div>Hint: It's a ${word.length}-letter tech term</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 32px; margin: 20px; letter-spacing: 4px; color: #ffaa00;">${scrambled}</div>
+                    <input type="text" id="wordAnswer" placeholder="Unscrambled word" style="padding: 10px; font-size: 16px; text-align: center; margin-bottom: 10px; text-transform: uppercase;">
+                    <br>
+                    <button onclick="checkWord()" style="padding: 10px 20px; background: #00ff88; color: black; border: none; border-radius: 4px; cursor: pointer; margin: 5px;">Submit Word</button>
+                    <button onclick="resetMinigames()" style="padding: 10px 20px; background: #ff4444; color: white; border: none; border-radius: 4px; cursor: pointer; margin: 5px;">Back to Games</button>
+                </div>
+                <div id="wordResults" style="margin-top: 15px; text-align: center;"></div>
+            `;
+            
+            window.checkWord = function() {
+                const answer = document.getElementById('wordAnswer').value.toUpperCase();
+                
+                if (answer === word) {
+                    const reward = 1600 + gameState.level * 80;
+                    gameState.packets += reward;
+                    showNotification(`🎮 Word Decoded! +${reward} packets!`);
+                    document.getElementById('wordResults').innerHTML = `<div style="color: #00ff88;">✅ Correct! The word was "${word}"</div>`;
+                    checkAchievements();
+                    updateDisplay();
+                } else {
+                    document.getElementById('wordResults').innerHTML = `<div style="color: #ff4444;">❌ Wrong! The word was "${word}"</div>`;
+                }
+            };
+        }
+
+        function resetMinigames() {
+            const content = document.getElementById('minigamesContent');
+            content.innerHTML = `
+                <div class="minigame-list">
+                    <div class="minigame-card" onclick="startMemoryGame()">
+                        <div class="minigame-title">Memory Hack</div>
+                        <div class="minigame-description">Match pairs to earn packets</div>
+                    </div>
+                    <div class="minigame-card" onclick="startHackingGame()">
+                        <div class="minigame-title">Code Breaker</div>
+                        <div class="minigame-description">Crack the security code</div>
+                    </div>
+                    <div class="minigame-card" onclick="startReactionGame()">
+                        <div class="minigame-title">Reaction Test</div>
+                        <div class="minigame-description">Test your hacker reflexes</div>
+                    </div>
+                    <div class="minigame-card" onclick="startClickerGame()">
+                        <div class="minigame-title">Speed Hacker</div>
+                        <div class="minigame-description">Click as fast as you can</div>
+                    </div>
+                    <div class="minigame-card" onclick="startPasswordGame()">
+                        <div class="minigame-title">Password Cracker</div>
+                        <div class="minigame-description">Guess the password</div>
+                    </div>
+                    <div class="minigame-card" onclick="startSequenceGame()">
+                        <div class="minigame-title">Sequence Hack</div>
+                        <div class="minigame-description">Remember the sequence</div>
+                    </div>
+                    <div class="minigame-card" onclick="startMathGame()">
+                        <div class="minigame-title">Binary Calculator</div>
+                        <div class="minigame-description">Solve binary math</div>
+                    </div>
+                    <div class="minigame-card" onclick="startTimingGame()">
+                        <div class="minigame-title">Perfect Timing</div>
+                        <div class="minigame-description">Hit the perfect moment</div>
+                    </div>
+                    <div class="minigame-card" onclick="startPatternGame()">
+                        <div class="minigame-title">Pattern Matcher</div>
+                        <div class="minigame-description">Find the pattern</div>
+                    </div>
+                    <div class="minigame-card" onclick="startWordGame()">
+                        <div class="minigame-title">Word Decoder</div>
+                        <div class="minigame-description">Decode the message</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Audio Functions
+        function toggleMusic() {
+            audioSettings.musicEnabled = document.getElementById('musicToggle').checked;
+            if (audioSettings.musicEnabled) {
+                backgroundMusic.play().catch(() => {});
+            } else {
+                backgroundMusic.pause();
+            }
+        }
+
+        function toggleSoundEffects() {
+            audioSettings.soundEnabled = document.getElementById('soundEffectsToggle').checked;
+        }
+
+        // Utility Functions
+        function formatNumber(num) {
+            if (num >= 1e12) return (num / 1e12).toFixed(2) + 'T';
+            if (num >= 1e9) return (num / 1e9).toFixed(2) + 'B';
+            if (num >= 1e6) return (num / 1e6).toFixed(2) + 'M';
+            if (num >= 1e3) return (num / 1e3).toFixed(2) + 'K';
+            return num.toFixed(0);
+        }
+
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.classList.add('show');
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        function logTerminal(message) {
+            const terminal = document.getElementById('terminalLog');
+            if (terminal) {
+                const div = document.createElement('div');
+                div.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+                terminal.appendChild(div);
+                terminal.scrollTop = terminal.scrollHeight;
+            }
+        }
+
+        function updateDisplay() {
+            // Update main stats
+            document.getElementById('packetsCount').textContent = formatNumber(gameState.packets);
+            document.getElementById('clickPower').textContent = formatNumber(gameState.clickPower);
+            document.getElementById('packetsPerSecond').textContent = formatNumber(gameState.packetsPerSecond);
+            document.getElementById('totalClicks').textContent = formatNumber(gameState.totalClicks);
+            
+            // Update profile
+            document.getElementById('playerLevel').textContent = gameState.level;
+            document.getElementById('currentXP').textContent = formatNumber(gameState.xp);
+            document.getElementById('requiredXP').textContent = formatNumber(gameState.requiredXP);
+            document.getElementById('prestigePoints').textContent = formatNumber(gameState.prestigePoints);
+            document.getElementById('countriesControlled').textContent = countries.filter(c => c.controlled).length;
+            document.getElementById('achievementsUnlocked').textContent = achievementsData.filter(a => a.unlocked).length;
+            
+            // Update level progress bar
+            const progressPercent = (gameState.xp / gameState.requiredXP) * 100;
+            document.getElementById('levelProgress').style.width = `${progressPercent}%`;
+            
+            // Update taskbar
+            document.getElementById('levelDisplay').textContent = gameState.level;
+            document.getElementById('botnetSize').textContent = formatNumber(gameState.packetsPerSecond);
+            
+            // Update time played
+            const timePlayedSeconds = Math.floor((Date.now() - gameState.startTime) / 1000);
+            const hours = Math.floor(timePlayedSeconds / 3600);
+            const minutes = Math.floor((timePlayedSeconds % 3600) / 60);
+            const seconds = timePlayedSeconds % 60;
+            document.getElementById('timePlayed').textContent = `${hours}h ${minutes}m ${seconds}s`;
+            
+            // Update prestige button
+            const prestigeBtn = document.getElementById('prestigeButton');
+            if (prestigeBtn) {
+                prestigeBtn.disabled = gameState.packets < gameState.prestigeCost;
+                prestigeBtn.textContent = `PRESTIGE (${formatNumber(gameState.prestigeCost)} packets)`;
+                prestigeBtn.style.background = gameState.packets >= gameState.prestigeCost 
+                    ? 'linear-gradient(45deg, #ffaa00, #ff8800)' 
+                    : 'linear-gradient(45deg, #ff4444, #cc3333)';
+            }
+        }
+
+        // Make windows draggable
+        function makeDraggable() {
+            document.querySelectorAll('.window').forEach(window => {
+                const header = window.querySelector('.window-header');
+                let isDragging = false;
+                let currentX = 0;
+                let currentY = 0;
+                let initialX = 0;
+                let initialY = 0;
+
+                header.addEventListener('mousedown', (e) => {
+                    if (e.target.classList.contains('window-control')) return;
+
+                    isDragging = true;
+                    bringToFront(window);
+
+                    initialX = e.clientX - (window.offsetLeft || 0);
+                    initialY = e.clientY - (window.offsetTop || 0);
+                });
+
+                document.addEventListener('mousemove', (e) => {
+                    if (!isDragging) return;
+
+                    currentX = e.clientX - initialX;
+                    currentY = e.clientY - initialY;
+
+                    window.style.left = currentX + 'px';
+                    window.style.top = currentY + 'px';
+                });
+
+                document.addEventListener('mouseup', () => {
+                    isDragging = false;
+                });
+            });
+        }
+
+        // Game loop for passive income
+        function gameLoop() {
+            if (gameState.packetsPerSecond > 0) {
+                gameState.packets += gameState.packetsPerSecond;
+                updateDisplay();
+            }
+        }
+
+        // Auto-save functionality
+        function saveGame() {
+            const saveData = {
+                gameState: gameState,
+                countries: countries,
+                achievements: achievementsData,
+                prestigeShop: prestigeShopData,
+                audioSettings: audioSettings
+            };
+            localStorage.setItem('botnetBillionaire', JSON.stringify(saveData));
+        }
+
+        // Customization Functions
+        function updatePrimaryColor() {
+            const color = document.getElementById('primaryColorPicker').value;
+            gameState.currentPrimaryColor = color;
+            document.documentElement.style.setProperty('--primary-color', color);
+        }
+        
+        function updateSecondaryColor() {
+            const color = document.getElementById('secondaryColorPicker').value;
+            gameState.currentSecondaryColor = color;
+            document.documentElement.style.setProperty('--secondary-color', color);
+        }
+        
+        function updateAccentColor() {
+            const color = document.getElementById('accentColorPicker').value;
+            gameState.currentAccentColor = color;
+            document.documentElement.style.setProperty('--accent-color', color);
+        }
+        
+        function updateAnimationSpeed() {
+            const speed = document.getElementById('animationSpeedSlider').value;
+            gameState.animationSpeed = parseFloat(speed);
+            document.getElementById('animationSpeedValue').textContent = speed + 'x';
+            document.documentElement.style.setProperty('--animation-speed', speed);
+        }
+        
+        function updateMasterVolume() {
+            const volume = document.getElementById('masterVolumeSlider').value;
+            gameState.masterVolume = parseFloat(volume);
+            document.getElementById('masterVolumeValue').textContent = Math.round(volume * 100) + '%';
+            
+            if (backgroundMusic) backgroundMusic.volume = volume * 0.3;
+            if (hitSound) hitSound.volume = volume;
+            if (successSound) successSound.volume = volume;
+        }
+        
+        function applyTheme(themeName) {
+            gameState.currentUITheme = themeName;
+            document.querySelectorAll('.theme-option').forEach(option => option.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            const themes = {
+                cyberpunk: { primary: '#00ff88', secondary: '#16213e', accent: '#ffaa00' },
+                matrix: { primary: '#00ff00', secondary: '#000000', accent: '#00aa00' },
+                neon: { primary: '#ff00ff', secondary: '#1a0033', accent: '#00ffff' },
+                fire: { primary: '#ff4444', secondary: '#331100', accent: '#ffaa00' },
+                ice: { primary: '#44aaff', secondary: '#001133', accent: '#aaffff' },
+                gold: { primary: '#ffaa00', secondary: '#332200', accent: '#ffffff' }
+            };
+            
+            const theme = themes[themeName];
+            if (theme) {
+                gameState.currentPrimaryColor = theme.primary;
+                gameState.currentSecondaryColor = theme.secondary;
+                gameState.currentAccentColor = theme.accent;
+                
+                document.getElementById('primaryColorPicker').value = theme.primary;
+                document.getElementById('secondaryColorPicker').value = theme.secondary;
+                document.getElementById('accentColorPicker').value = theme.accent;
+                
+                updatePrimaryColor();
+                updateSecondaryColor();
+                updateAccentColor();
+            }
+        }
+        
+        function toggleScreenShake() {
+            gameState.screenShakeEnabled = document.getElementById('screenShakeToggle').checked;
+        }
+        
+        function toggleParticleEffects() {
+            gameState.particleEffectsEnabled = document.getElementById('particleEffectsToggle').checked;
+        }
+        
+        function resetSettings() {
+            if (confirm('Reset all visual and audio settings to default?')) {
+                gameState.currentUITheme = 'cyberpunk';
+                gameState.currentPrimaryColor = '#00ff88';
+                gameState.currentSecondaryColor = '#16213e';
+                gameState.currentAccentColor = '#ffaa00';
+                gameState.animationSpeed = 1.0;
+                gameState.masterVolume = 0.7;
+                gameState.screenShakeEnabled = true;
+                gameState.particleEffectsEnabled = true;
+                
+                // Reset UI elements
+                document.getElementById('primaryColorPicker').value = '#00ff88';
+                document.getElementById('secondaryColorPicker').value = '#16213e';
+                document.getElementById('accentColorPicker').value = '#ffaa00';
+                document.getElementById('animationSpeedSlider').value = '1';
+                document.getElementById('masterVolumeSlider').value = '0.7';
+                document.getElementById('screenShakeToggle').checked = true;
+                document.getElementById('particleEffectsToggle').checked = true;
+                
+                applyTheme('cyberpunk');
+                updateAnimationSpeed();
+                updateMasterVolume();
+                
+                showNotification('⚙️ Settings reset to default!');
+            }
+        }
+        
+        function resetGame() {
+            if (confirm('⚠️ DANGER: This will completely reset your game progress! Are you sure?')) {
+                if (confirm('This action cannot be undone! All progress, upgrades, and achievements will be lost!')) {
+                    localStorage.removeItem('botnetBillionaire');
+                    location.reload();
+                }
+            }
+        }
+        
+        function loadGame() {
+            const savedData = localStorage.getItem('botnetBillionaire');
+            if (savedData) {
+                try {
+                    const data = JSON.parse(savedData);
+                    if (data.gameState) {
+                        // Merge saved state with current state to handle new properties
+                        Object.assign(gameState, data.gameState);
+                        // Ensure Sets are properly restored
+                        gameState.activeWindows = new Set(data.gameState.activeWindows || []);
+                        gameState.pinnedApps = new Set(data.gameState.pinnedApps || []);
+                        gameState.minimizedWindows = new Set(data.gameState.minimizedWindows || []);
+                        gameState.ownedUpgrades = new Set(data.gameState.ownedUpgrades || []);
+                        gameState.ownedPrestigeUpgrades = new Set(data.gameState.ownedPrestigeUpgrades || []);
+                        gameState.controlledZones = new Set(data.gameState.controlledZones || []);
+                        gameState.windowStates = new Map(data.gameState.windowStates || []);
+                        gameState.hqModules = new Map(data.gameState.hqModules || []);
+                    }
+                    if (data.countries) Object.assign(countries, data.countries);
+                    if (data.achievements) Object.assign(achievementsData, data.achievements);
+                    if (data.prestigeShop) Object.assign(prestigeShopData, data.prestigeShop);
+                    if (data.audioSettings) Object.assign(audioSettings, data.audioSettings);
+                    logTerminal('Game loaded successfully');
+                } catch (e) {
+                    console.log('Failed to load save data');
+                    logTerminal('Failed to load save data');
+                }
+            }
+        }
+
+        // Initialize game
+        function initGame() {
+            console.log("Botnet Billionaire: Fully Loaded!");
+            
+            // Initialize audio first
+            try {
+                initializeAudio();
+            } catch (e) {
+                console.log('Audio initialization failed:', e);
+            }
+            
+            // Generate all game data
+            generateCyberStore();
+            generateRaidZones();
+            generateLeaderboard();
+            
+            loadGame();
+            makeDraggable();
+            updateDisplay();
+            renderUpgrades();
+            renderWorldMap();
+            renderAchievements();
+            renderPrestigeShop();
+            renderCyberStore();
+            renderRaidZones();
+            renderFactions();
+            renderHQModules();
+            renderLeaderboard();
+            
+            // Set up audio
+            if (document.getElementById('musicToggle')) {
+                document.getElementById('musicToggle').checked = audioSettings.musicEnabled;
+            }
+            if (document.getElementById('soundEffectsToggle')) {
+                document.getElementById('soundEffectsToggle').checked = audioSettings.soundEnabled;
+            }
+            
+            // Set up customization controls
+            if (document.getElementById('primaryColorPicker')) {
+                document.getElementById('primaryColorPicker').value = gameState.currentPrimaryColor;
+            }
+            if (document.getElementById('secondaryColorPicker')) {
+                document.getElementById('secondaryColorPicker').value = gameState.currentSecondaryColor;
+            }
+            if (document.getElementById('accentColorPicker')) {
+                document.getElementById('accentColorPicker').value = gameState.currentAccentColor;
+            }
+            if (document.getElementById('animationSpeedSlider')) {
+                document.getElementById('animationSpeedSlider').value = gameState.animationSpeed;
+                document.getElementById('animationSpeedValue').textContent = gameState.animationSpeed + 'x';
+            }
+            if (document.getElementById('masterVolumeSlider')) {
+                document.getElementById('masterVolumeSlider').value = gameState.masterVolume;
+                document.getElementById('masterVolumeValue').textContent = Math.round(gameState.masterVolume * 100) + '%';
+            }
+            
+            // Apply saved theme
+            updatePrimaryColor();
+            updateSecondaryColor();
+            updateAccentColor();
+            updateAnimationSpeed();
+            updateMasterVolume();
+            
+            // Start game loops
+            setInterval(gameLoop, 1000); // Passive income every second
+            setInterval(saveGame, 30000); // Auto-save every 30 seconds
+            setInterval(updateDisplay, 100); // Update display frequently
+            
+            // Update new display elements
+            setInterval(() => {
+                if (document.getElementById('raidPower')) {
+                    document.getElementById('raidPower').textContent = formatNumber(gameState.raidPower);
+                }
+                if (document.getElementById('blackmarketKeys')) {
+                    document.getElementById('blackmarketKeys').textContent = formatNumber(gameState.blackmarketKeys);
+                }
+                if (document.getElementById('currentFaction')) {
+                    const faction = factionsData.find(f => f.id === gameState.faction);
+                    document.getElementById('currentFaction').textContent = faction ? faction.name : 'None';
+                }
+                if (document.getElementById('reputation')) {
+                    document.getElementById('reputation').textContent = formatNumber(gameState.reputation);
+                }
+                if (document.getElementById('playerRank')) {
+                    document.getElementById('playerRank').textContent = '#' + gameState.leaderboardRank;
+                }
+                if (document.getElementById('playerNameDisplay')) {
+                    document.getElementById('playerNameDisplay').textContent = gameState.playerName;
+                }
+            }, 1000);
+            
+            logTerminal('Botnet Billionaire v2.1.337 initialized successfully');
+            logTerminal('Welcome back, hacker. Your botnet awaits...');
+            logTerminal('🎨 New: Extensive customization options added!');
+            logTerminal('🚀 New: 1000+ upgrades and 50+ prestige items!');
+            logTerminal('📱 New: Enhanced mobile support!');
+            logTerminal('💾 New: Cyber Store with 500+ items!');
+            logTerminal('🗺️ New: World Raids with 100+ zones!');
+            logTerminal('🧬 New: 4 Factions to join!');
+            logTerminal('🏢 New: 5 HQ Modules to upgrade!');
+            logTerminal('🏆 New: Global Leaderboard!');
+            logTerminal('🎵 New: Synthetic music and sound effects!');
+        }
+
+        // Start the game when page loads
+        document.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
